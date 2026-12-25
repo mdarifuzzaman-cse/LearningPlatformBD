@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "MCQ পরিচালনা" "Manage MCQs" %} — {% course_title course %}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-ui-checks text-primary me-2"></i>{% bi "অধ্যায়ের MCQ প্রশ্ন পরিচালনা" "Manage Chapter MCQ Questions" %}
+            </h2>
+            <p class="text-muted mb-0">{% course_title course %} · {{ questions.count }} {% bi "টি প্রশ্ন" "Questions" %}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'courses:chapter_mcq_exam' course.slug %}" class="btn btn-10ms">
+                <i class="bi bi-eye me-1"></i>{% bi "পরীক্ষা প্রিভিউ" "Preview Exam" %}
+            </a>
+            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>{% bi "কোর্সে ফিরুন" "Back to Course" %}
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-plus-circle text-success me-1"></i>{% bi "নতুন MCQ প্রশ্ন যোগ করুন" "Add New MCQ Question" %}
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">{% bi "ক্রম নম্বর" "Order" %}</label>
+                                {{ form.order }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">{% bi "সঠিক উত্তর" "Correct Option" %}</label>
+                                {{ form.correct_option }}
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">{% bi "প্রশ্ন (বাংলা)" "Question (Bangla)" %}</label>
+                            {{ form.question_bn }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">{% bi "প্রশ্ন (ইংরেজি)" "Question (English)" %}</label>
+                            {{ form.question_en }}
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">{{ form.option_a_bn }}</div>
+                            <div class="col-6">{{ form.option_a_en }}</div>
+                            <div class="col-6">{{ form.option_b_bn }}</div>
+                            <div class="col-6">{{ form.option_b_en }}</div>
+                            <div class="col-6">{{ form.option_c_bn }}</div>
+                            <div class="col-6">{{ form.option_c_en }}</div>
+                            <div class="col-6">{{ form.option_d_bn }}</div>
+                            <div class="col-6">{{ form.option_d_en }}</div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">{% bi "ব্যাখ্যা (বাংলা)" "Explanation (Bangla)" %}</label>
+                            {{ form.explanation_bn }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">{% bi "ব্যাখ্যা (ইংরেজি)" "Explanation (English)" %}</label>
+                            {{ form.explanation_en }}
+                        </div>
+                        <div class="form-check mb-3">
+                            {{ form.is_active }}
+                            <label class="form-check-label small">{% bi "সক্রিয় প্রশ্ন" "Active Question" %}</label>
+                        </div>
+                        <button type="submit" class="btn btn-10ms w-100">
+                            <i class="bi bi-save me-1"></i>{% bi "প্রশ্ন সংরক্ষণ করুন" "Save Question" %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-list-ol text-primary me-1"></i>{% bi "বিদ্যমান প্রশ্নসমূহ" "Existing MCQ Questions" %} ({{ questions.count }})
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for q in questions %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-bold mb-1">
+                                    <span class="badge bg-primary me-1">#{{ q.order }}</span>
+                                    {% mcq_text q "question" %}
+                                </div>
+                                <div class="small text-muted">
+                                    A: {% mcq_option q "A" %} · B: {% mcq_option q "B" %} · C: {% mcq_option q "C" %} · D: {% mcq_option q "D" %}
+                                </div>
+                                <span class="badge bg-success-subtle text-success mt-1">
+                                    {% bi "সঠিক উত্তর:" "Answer:" %} {{ q.correct_option }}
+                                </span>
+                            </div>
+                            <form method="POST" action="{% url 'courses:delete_mcq' q.pk %}" onsubmit="return confirm('Delete this question?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center text-muted">{% bi "কোনো প্রশ্ন পাওয়া যায়নি।" "No questions yet." %}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "পেমেন্ট ও ভর্তি" "Checkout" %} | {% course_title course %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wallet-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all .2s ease;
+        background: #fff;
+    }
+    .wallet-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+    .wallet-card.bkash-active {
+        border-color: #E2136E;
+        background: rgba(226, 19, 110, .05);
+    }
+    .wallet-card.nagad-active {
+        border-color: #F6921E;
+        background: rgba(246, 146, 30, .06);
+    }
+    .wallet-badge-bkash { background: #E2136E; color: #fff; }
+    .wallet-badge-nagad { background: #F6921E; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Course
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT: Order Summary + bKash / Nagad Instructions -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-dark text-white rounded-top-4 p-3">
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2 text-success"></i>{% bi "অর্ডার সারাংশ (Order Summary)" "Order Summary" %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Course</span>
+                        <strong class="text-end">{{ course.title }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Instructor</span>
+                        <span>{{ course.teacher.get_full_name|default:course.teacher.username }}</span>
+                    </div>
+
+                    {% if course.discount_price %}
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>Original Price</span>
+                            <span><s>৳ {{ course.price }}</s></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount ({{ course.discount_percentage }}% OFF)</span>
+                            <span>− ৳ {{ discount_amount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <hr>
+                    <div class="d-flex justify-content-between fs-4">
+                        <span class="fw-bold">Payable Total</span>
+                        <span class="fw-bold text-success">৳ {{ course.final_price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- bKash & Nagad Selection Cards -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-bottom p-3">
+                    <h5 class="fw-bold mb-0">📱 পেমেন্ট মাধ্যম নির্বাচন করুন (bKash / Nagad)</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="wallet-card bkash-active" id="cardBkash" onclick="selectWallet('BKASH')">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge wallet-badge-bkash px-3 py-2 fs-6">bKash (বিকাশ)</span>
+                                    <small class="badge bg-light text-dark border">পার্সোনাল / Personal</small>
+                                </div>
+                                <div class="small text-muted">{% bi "বিকাশ পার্সোনাল নম্বর (Send Money):" "bKash Personal Number (Send Money):" %}</div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <code class="fs-5 fw-bold text-dark">{{ payment_numbers.BKASH }}</code>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyNumber('{{ payment_numbers.BKASH }}', event)">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="wallet-card" id="cardNagad" onclick="selectWallet('NAGAD')">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge wallet-badge-nagad px-3 py-2 fs-6">Nagad (নগদ)</span>
+                                    <small class="badge bg-light text-dark border">পার্সোনাল / Personal</small>
+                                </div>
+                                <div class="small text-muted">{% bi "নগদ পার্সোনাল নম্বর (Send Money):" "Nagad Personal Number (Send Money):" %}</div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <code class="fs-5 fw-bold text-dark">{{ payment_numbers.NAGAD }}</code>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyNumber('{{ payment_numbers.NAGAD }}', event)">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ol class="small mb-3 ps-3">
+                        <li class="mb-2">আপনার <strong>bKash</strong> বা <strong>Nagad</strong> অ্যাপ থেকে উপরের নাম্বারে <strong>৳ {{ course.final_price }}</strong> টাকা <em>Send Money</em> করুন।</li>
+                        <li class="mb-2">পেমেন্ট সফল হলে ফিরতি SMS থেকে <strong>Transaction ID (TrxID)</strong> কপি করুন।</li>
+                        <li>ডানপাশের ফর্মে আপনার নাম্বার এবং TrxID জমা দিন। <strong>স্বয়ংক্রিয় SMS ভেরিফিকেশনের মাধ্যমে সাথে সাথেই কোর্স আনলক হয়ে যাবে</strong> (অথবা প্রয়োজনে এডমিন ম্যানুয়ালি যাচাই করে আনলক করে দেবেন)।</li>
+                    </ol>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-shield-check me-1"></i>
+                        নিরাপদ পেমেন্ট: আপনার পেমেন্ট স্ট্যাটাস যেকোনো সময় <a href="{% url 'courses:payment_history' %}" class="fw-bold">My Payments</a> পেজে দেখতে পারবেন।
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Submission Form -->
+        <div class="col-lg-6">
+            {% if pending_payment %}
+                <div class="card border-0 shadow-lg rounded-4 border-start border-warning border-4">
+                    <div class="card-body py-5 text-center">
+                        <div class="display-4 mb-3">⏳</div>
+                        <h3 class="text-warning fw-bold">পেমেন্ট যাচাই চলছে (Under Review)</h3>
+                        <p class="text-muted mb-1">
+                            Method: <strong>{{ pending_payment.get_method_display }}</strong> ·
+                            TrxID: <code class="fs-6">{{ pending_payment.trx_id }}</code>
+                        </p>
+                        <p class="text-muted small mb-4">
+                            Submitted on {{ pending_payment.created_at|date:"d M Y, h:i A" }}
+                        </p>
+                        <a href="{% url 'courses:payment_history' %}" class="btn btn-10ms px-4">
+                            View Payment Status
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card border-0 shadow-lg rounded-4">
+                    <div class="card-header text-white rounded-top-4 p-3" style="background:linear-gradient(90deg, #E2136E, #F6921E);">
+                        <h5 class="mb-0"><i class="bi bi-credit-card-2-front me-2"></i>Submit bKash / Nagad Payment</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Payment Method (পেমেন্ট মাধ্যম)</label>
+                                {{ form.method }}
+                                {% if form.method.errors %}<div class="text-danger small mt-1">{{ form.method.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Sender Wallet Number (যে নাম্বার থেকে টাকা পাঠিয়েছেন)</label>
+                                {{ form.sender_number }}
+                                {% if form.sender_number.errors %}<div class="text-danger small mt-1">{{ form.sender_number.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Transaction ID / TrxID (ট্রানজেকশন আইডি)</label>
+                                {{ form.trx_id }}
+                                {% if form.trx_id.errors %}<div class="text-danger small mt-1">{{ form.trx_id.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Payment Screenshot (ঐচ্ছিক / Optional)</label>
+                                {{ form.screenshot }}
+                                {% if form.screenshot.errors %}<div class="text-danger small mt-1">{{ form.screenshot.errors }}</div>{% endif %}
+                            </div>
+
+                            <button type="submit" class="btn btn-10ms btn-lg w-100">
+                                <i class="bi bi-check2-circle me-2"></i>Confirm & Submit Payment (৳ {{ course.final_price }})
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectWallet(method) {
+    const sel = document.querySelector('select[name="method"]');
+    if (sel) sel.value = method;
+    document.getElementById("cardBkash").classList.toggle("bkash-active", method === "BKASH");
+    document.getElementById("cardNagad").classList.toggle("nagad-active", method === "NAGAD");
+}
+function copyNumber(num, e) {
+    e.stopPropagation();
+    navigator.clipboard.writeText(num);
+    e.target.textContent = "Copied!";
+    setTimeout(() => { e.target.textContent = "Copy"; }, 1500);
+}
+</script>
+{% endblock %}

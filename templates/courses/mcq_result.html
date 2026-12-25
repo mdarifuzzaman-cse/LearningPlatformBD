@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "এমসিকিউ পরীক্ষার ফলাফল" "MCQ Exam Result" %} — {% course_title course %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.result-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #065f46 100%);
+    color: #fff;
+    border-radius: 22px;
+}
+.score-stat-card {
+    border-radius: 16px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #fff;
+}
+.review-option {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.review-option.opt-correct {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #065f46;
+    font-weight: 700;
+}
+.review-option.opt-wrong {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #991b1b;
+    font-weight: 700;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- INSTANT RESULT SUMMARY BANNER -->
+    <div class="result-banner p-4 p-lg-5 mb-4 shadow-lg">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge {% if passed %}bg-success{% else %}bg-danger{% endif %} px-3 py-2 rounded-pill mb-3 fs-6">
+                    {% if passed %}
+                        <i class="bi bi-trophy-fill me-1"></i>{% bi "অভিনন্দন! আপনি উত্তীর্ণ হয়েছেন" "Congratulations! You Passed" %}
+                    {% else %}
+                        <i class="bi bi-arrow-repeat me-1"></i>{% bi "আবার চেষ্টা করুন — অনুশীলনেই সাফল্য!" "Keep Practicing — Try Again!" %}
+                    {% endif %}
+                </span>
+                <h1 class="h2 fw-bold mb-2">{% course_title course %}</h1>
+                <p class="text-white-50 mb-0">
+                    {% bi "আপনার পরীক্ষার ফলাফল স্বয়ংক্রিয়ভাবে মূল্যায়ন করা হয়েছে। নিচে প্রতিটি প্রশ্নের সঠিক উত্তর ও ব্যাখ্যা দেখুন।" "Your exam has been graded automatically. Review every question with the correct answer and explanation below." %}
+                </p>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
+                    <div class="display-4 fw-bold text-warning mb-0">{{ score_percent|floatformat:0 }}%</div>
+                    <div class="fs-5 fw-bold text-white mt-1">
+                        {% bi "গ্রেড:" "Grade:" %} <span class="badge bg-warning text-dark fs-6">{{ grade }}</span>
+                    </div>
+                    <div class="small text-white-50 mt-2">
+                        {{ correct_count }} / {{ total_questions }} {% bi "সঠিক উত্তর" "Correct Answers" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 METRIC CARDS: CORRECT / WRONG / UNANSWERED / SCORE -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="score-stat-card p-3 p-md-4 text-center shadow-sm border-top border-success border-4">
+                <div class="text-success fs-1 fw-bold">{{ correct_count }}</div>
+                <div class="fw-bold text-dark">{% bi "সঠিক উত্তর (Correct)" "Correct Answers" %}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="score-stat-card p-3 p-md-4 text-center shadow-sm border-top border-danger border-4">
+                <div class="text-danger fs-1 fw-bold">{{ wrong_count }}</div>
+                <div class="fw-bold text-dark">{% bi "ভুল উত্তর (Wrong)" "Wrong Answers" %}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="score-stat-card p-3 p-md-4 text-center shadow-sm border-top border-warning border-4">
+                <div class="text-warning fs-1 fw-bold">{{ unanswered_count }}</div>
+                <div class="fw-bold text-dark">{% bi "উত্তর দেওয়া হয়নি" "Unanswered" %}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="score-stat-card p-3 p-md-4 text-center shadow-sm border-top border-primary border-4">
+                <div class="text-primary fs-1 fw-bold">{{ total_questions }}</div>
+                <div class="fw-bold text-dark">{% bi "মোট প্রশ্ন" "Total Questions" %}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'courses:chapter_mcq_exam' course.slug %}" class="btn btn-10ms px-4">
+                <i class="bi bi-arrow-clockwise me-1"></i>{% bi "পুনরায় পরীক্ষা দিন" "Retake Exam" %}
+            </a>
+            {% if course.chapter_pdf %}
+                <a href="{% url 'courses:course_pdf' course.slug %}" class="btn btn-outline-danger">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "অধ্যায়ের পিডিএফ পড়ুন" "Read Chapter PDF" %}
+                </a>
+            {% endif %}
+            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-primary">
+                <i class="bi bi-play-circle me-1"></i>{% bi "ভিডিও কোর্সে ফিরুন" "Back to Course" %}
+            </a>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-outline-dark">
+            <i class="bi bi-printer me-1"></i>{% bi "ফলাফল প্রিন্ট করুন" "Print Result" %}
+        </button>
+    </div>
+
+    <!-- QUESTION-BY-QUESTION ANSWER REVIEW -->
+    <h4 class="fw-bold mb-3">
+        <i class="bi bi-list-check text-primary me-2"></i>{% bi "বিস্তারিত উত্তরপত্র ও ব্যাখ্যা (Question-by-Question Review)" "Detailed Answer Sheet & Explanations" %}
+    </h4>
+
+    <div class="row g-3">
+        {% for item in review_items %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 border-start border-4 {% if item.status == 'correct' %}border-success{% elif item.status == 'wrong' %}border-danger{% else %}border-warning{% endif %}">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <h6 class="fw-bold mb-0 lh-base flex-grow-1">
+                            <span class="badge bg-dark me-2">{{ forloop.counter }}</span>
+                            {% mcq_text item.question "question" %}
+                        </h6>
+                        {% if item.status == "correct" %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill">
+                                <i class="bi bi-check-circle-fill me-1"></i>{% bi "সঠিক" "Correct" %}
+                            </span>
+                        {% elif item.status == "wrong" %}
+                            <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                <i class="bi bi-x-circle-fill me-1"></i>{% bi "ভুল" "Wrong" %}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                <i class="bi bi-dash-circle me-1"></i>{% bi "উত্তর দেওয়া হয়নি" "Skipped" %}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <div class="review-option {% if item.correct == 'A' %}opt-correct{% elif item.selected == 'A' %}opt-wrong{% endif %}">
+                                <span><strong>{% bi "ক)" "A)" %}</strong> {% mcq_option item.question "A" %}</span>
+                                {% if item.correct == "A" %}<i class="bi bi-check-circle-fill text-success"></i>{% elif item.selected == "A" %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="review-option {% if item.correct == 'B' %}opt-correct{% elif item.selected == 'B' %}opt-wrong{% endif %}">
+                                <span><strong>{% bi "খ)" "B)" %}</strong> {% mcq_option item.question "B" %}</span>
+                                {% if item.correct == "B" %}<i class="bi bi-check-circle-fill text-success"></i>{% elif item.selected == "B" %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="review-option {% if item.correct == 'C' %}opt-correct{% elif item.selected == 'C' %}opt-wrong{% endif %}">
+                                <span><strong>{% bi "গ)" "C)" %}</strong> {% mcq_option item.question "C" %}</span>
+                                {% if item.correct == "C" %}<i class="bi bi-check-circle-fill text-success"></i>{% elif item.selected == "C" %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="review-option {% if item.correct == 'D' %}opt-correct{% elif item.selected == 'D' %}opt-wrong{% endif %}">
+                                <span><strong>{% bi "ঘ)" "D)" %}</strong> {% mcq_option item.question "D" %}</span>
+                                {% if item.correct == "D" %}<i class="bi bi-check-circle-fill text-success"></i>{% elif item.selected == "D" %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% mcq_text item.question "explanation" as exp_text %}
+                    {% if exp_text %}
+                    <div class="bg-light rounded-3 p-3 small">
+                        <strong class="text-primary"><i class="bi bi-lightbulb-fill text-warning me-1"></i>{% bi "ব্যাখ্যা:" "Explanation:" %}</strong>
+                        {{ exp_text }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Evaluations & Reviews | Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">⭐ Teacher Evaluations & Course Reviews ({{ total_reviews }})</h2>
+            <p class="text-muted mb-0">Monitor student evaluations of teachers and courses across the platform.</p>
+        </div>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">← Admin Dashboard</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Course & Teacher</th>
+                        <th>Ratings</th>
+                        <th>Comment</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for review in reviews %}
+                    <tr>
+                        <td>
+                            <strong>{{ review.student.get_full_name|default:review.student.username }}</strong>
+                            <div class="small text-muted">{{ review.updated_at|date:"d M Y" }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'courses:course_detail' review.course.slug %}" class="fw-semibold text-decoration-none">
+                                {{ review.course.title|truncatechars:40 }}
+                            </a>
+                            <div class="small text-muted">👨‍🏫 {{ review.teacher.get_full_name|default:review.teacher.username }}</div>
+                        </td>
+                        <td class="small">
+                            <span class="badge bg-warning text-dark">Teacher: {{ review.teacher_rating }}/5</span>
+                            <span class="badge bg-info text-dark">Clarity: {{ review.teaching_quality }}/5</span>
+                            <span class="badge bg-success">Course: {{ review.course_rating }}/5</span>
+                        </td>
+                        <td class="small">{{ review.comment|default:"—"|truncatechars:100 }}</td>
+                        <td class="text-end">
+                            <form method="POST" action="{% url 'courses:admin_delete_review' review.pk %}" onsubmit="return confirm('Delete this review?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">No student reviews submitted yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

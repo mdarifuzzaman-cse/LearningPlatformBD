@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}
+Search | Learning Platform BD
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================= -->
+    <!-- Search Header -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-lg mb-4">
+
+        <div class="card-body text-center py-4">
+
+            <h1 class="fw-bold mb-2">🔍 Course Search</h1>
+
+            {% if keyword %}
+
+            <p class="text-muted mb-0">
+
+                {{ result_count }} result{{ result_count|pluralize }} for
+
+                <strong>“{{ keyword }}”</strong>
+
+            </p>
+
+            {% else %}
+
+            <p class="text-muted mb-0">Type a keyword to search courses.</p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- Search Bar -->
+    <!-- ========================================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="input-group input-group-lg">
+
+                    <input
+
+                        type="text"
+
+                        name="q"
+
+                        class="form-control"
+
+                        placeholder="Search by title, description, category or teacher..."
+
+                        value="{{ keyword }}"
+
+                    >
+
+                    <button class="btn btn-primary" type="submit">🔍</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- Results Grid -->
+    <!-- ========================================= -->
+
+    <div class="row">
+
+        {% for course in courses %}
+
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+
+            <div class="card h-100 shadow-sm border-0 course-card">
+
+                <div class="position-relative">
+
+                    {% if course.thumbnail %}
+
+                    <img
+                        src="{{ course.thumbnail.url }}"
+                        class="card-img-top"
+                        style="height:220px;object-fit:cover;"
+                        alt="{{ course.title }}"
+                    >
+
+                    {% else %}
+
+                    <img
+                        src="https://via.placeholder.com/600x400?text=Learning+Platform+BD"
+                        class="card-img-top"
+                        style="height:220px;object-fit:cover;"
+                        alt="Course Image"
+                    >
+
+                    {% endif %}
+
+                    {% if course.is_featured %}
+
+                    <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">
+
+                        ⭐ Featured
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="card-body d-flex flex-column">
+
+                    <span class="badge bg-primary mb-2">{{ course.category }}</span>
+
+                    <h5 class="fw-bold">
+
+                        <a
+
+                            href="{% url 'courses:course_detail' course.slug %}"
+
+                            class="text-decoration-none text-dark"
+
+                        >
+
+                            {{ course.title }}
+
+                        </a>
+
+                    </h5>
+
+                    <p class="text-muted small">
+
+                        {{ course.short_description|truncatechars:90 }}
+
+                    </p>
+
+                    <hr>
+
+                    <div class="small mb-2">👨‍🏫 <strong>{{ course.teacher.username }}</strong></div>
+
+                    <div class="small mb-2">⭐ {{ course.rating }} &nbsp;&nbsp; 👨‍🎓 {{ course.total_students }} Students</div>
+
+                    <div class="mt-auto">
+
+                        {% if course.discount_price %}
+
+                            <h5 class="text-success mb-1">৳ {{ course.discount_price }}</h5>
+
+                            <small class="text-decoration-line-through text-muted">৳ {{ course.price }}</small>
+
+                        {% elif course.price == 0 %}
+
+                            <h5 class="text-success mb-0">Free Course</h5>
+
+                        {% else %}
+
+                            <h5 class="text-dark mb-0">৳ {{ course.price }}</h5>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center py-5">
+
+            <h4 class="text-muted mb-2">🔎 No courses matched your search.</h4>
+
+            <a href="{% url 'courses:course_list' %}" class="btn btn-primary">
+
+                Browse all courses
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

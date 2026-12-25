@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "এমসিকিউ পরীক্ষা" "MCQ Exam" %} — {% course_title course %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.mcq-header-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #065f46 100%);
+    color: #fff;
+    border-radius: 20px;
+}
+.mcq-sticky-bar {
+    position: sticky;
+    top: 66px;
+    z-index: 1010;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+.mcq-question-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.mcq-question-card.answered {
+    border-color: #10b981;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, .08);
+}
+.mcq-option-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .18s ease;
+    background: #f8fafc;
+    margin-bottom: 10px;
+}
+.mcq-option-label:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+.mcq-option-input:checked + .mcq-option-label {
+    border-color: #10b981;
+    background: #ecfdf5;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .15);
+}
+.mcq-opt-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: .88rem;
+}
+.mcq-option-input:checked + .mcq-option-label .mcq-opt-letter {
+    background: #10b981;
+    color: #fff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- EXAM HEADER -->
+    <div class="mcq-header-card p-4 p-lg-5 mb-4 shadow-lg">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge bg-success px-3 py-2 rounded-pill">
+                        <i class="bi bi-ui-checks me-1"></i>{% bi "অধ্যায়ভিত্তিক মূল্যায়ণ পরীক্ষা" "Chapter Assessment Exam" %}
+                    </span>
+                    <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+                        {{ total_questions }} {% bi "টি এমসিকিউ" "MCQs" %} · {% bi "পূর্ণমান:" "Marks:" %} {{ total_questions }}
+                    </span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">{% course_title course %}</h1>
+                <p class="text-white-50 mb-0">
+                    {% bi "সবগুলো প্রশ্নের উত্তর দিয়ে সাবমিট করা মাত্রই আপনি কতটি সঠিক এবং কতটি ভুল করেছেন তা স্বয়ংক্রিয়ভাবে ব্যাখ্যাসহ দেখতে পাবেন।" "Select your answers and click Submit to instantly see your correct count, wrong count, grade, and detailed explanations." %}
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                    {% if course.chapter_pdf %}
+                        <a href="{% url 'courses:course_pdf' course.slug %}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "অধ্যায়ের PDF" "Chapter PDF" %}
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>{% bi "কোর্সে ফিরুন" "Back to Course" %}
+                    </a>
+                    {% if can_manage %}
+                        <a href="{% url 'courses:manage_mcqs' course.slug %}" class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i>{% bi "MCQ পরিচালনা" "Manage MCQs" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not user.is_authenticated %}
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <div>
+            {% bi "আপনি লগইন ছাড়াও পরীক্ষা দিয়ে তাৎক্ষণিক ফলাফল দেখতে পারবেন। তবে পরীক্ষার ইতিহাস সংরক্ষণ করতে" "You can take the exam and see instant results right now. To save your attempt history," %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="fw-bold">{% bi "লগইন করুন" "login here" %}</a>.
+        </div>
+    </div>
+    {% endif %}
+
+    {% if past_attempts %}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="fw-bold small text-secondary">
+                <i class="bi bi-clock-history text-primary me-1"></i>{% bi "আপনার পূর্বের ফলাফলসমূহ:" "Your Recent Attempts:" %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for att in past_attempts %}
+                    <a href="{% url 'courses:mcq_attempt_detail' att.pk %}" class="badge text-decoration-none {% if att.passed %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} px-3 py-2 rounded-pill">
+                        {{ att.correct_count }}/{{ att.total_questions }} ({{ att.score_percent|floatformat:0 }}% · {{ att.grade }})
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if questions %}
+    <!-- LIVE PROGRESS & TIMER BAR -->
+    <div class="mcq-sticky-bar p-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 flex-grow-1">
+                <span class="fw-bold text-dark">
+                    <i class="bi bi-check2-circle text-success me-1"></i>
+                    {% bi "উত্তর দেওয়া হয়েছে:" "Answered:" %}
+                    <span id="answeredCount" class="text-primary">0</span> / {{ total_questions }}
+                </span>
+                <div class="progress flex-grow-1 d-none d-md-flex" style="height: 10px; max-width: 280px;">
+                    <div id="examProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-dark px-3 py-2 fs-6">
+                    <i class="bi bi-stopwatch me-1 text-warning"></i><span id="examTimer">00:00</span>
+                </span>
+                <button type="submit" form="mcqExamForm" class="btn btn-10ms px-4">
+                    <i class="bi bi-send-check me-1"></i>{% bi "সাবমিট ও ফলাফল দেখুন" "Submit & See Result" %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form id="mcqExamForm" method="POST">
+        {% csrf_token %}
+        <div class="row g-4">
+            {% for q in questions %}
+            <div class="col-12">
+                <div class="mcq-question-card p-4" id="card-q-{{ q.id }}">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">{{ forloop.counter }}</span>
+                        <h5 class="fw-bold mb-0 lh-base">{% mcq_text q "question" %}</h5>
+                    </div>
+
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-6">
+                            <input class="d-none mcq-option-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_A" value="A" data-qid="{{ q.id }}">
+                            <label class="mcq-option-label" for="q_{{ q.id }}_A">
+                                <span class="mcq-opt-letter">{% bi "ক" "A" %}</span>
+                                <span>{% mcq_option q "A" %}</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <input class="d-none mcq-option-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_B" value="B" data-qid="{{ q.id }}">
+                            <label class="mcq-option-label" for="q_{{ q.id }}_B">
+                                <span class="mcq-opt-letter">{% bi "খ" "B" %}</span>
+                                <span>{% mcq_option q "B" %}</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <input class="d-none mcq-option-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_C" value="C" data-qid="{{ q.id }}">
+                            <label class="mcq-option-label" for="q_{{ q.id }}_C">
+                                <span class="mcq-opt-letter">{% bi "গ" "C" %}</span>
+                                <span>{% mcq_option q "C" %}</span>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <input class="d-none mcq-option-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_D" value="D" data-qid="{{ q.id }}">
+                            <label class="mcq-option-label" for="q_{{ q.id }}_D">
+                                <span class="mcq-opt-letter">{% bi "ঘ" "D" %}</span>
+                                <span>{% mcq_option q "D" %}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 mt-4 p-4 text-center bg-white">
+            <p class="text-muted mb-3">
+                {% bi "পরীক্ষা শেষ হলে নিচের বাটনে ক্লিক করুন — সাথে সাথে আপনার সঠিক উত্তর, ভুল উত্তর এবং বিস্তারিত ব্যাখ্যা দেখতে পাবেন।" "Click Submit below to instantly grade all questions and review every answer with explanations." %}
+            </p>
+            <div>
+                <button type="submit" class="btn btn-10ms btn-lg px-5 py-3">
+                    <i class="bi bi-check2-all me-2"></i>{% bi "পরীক্ষা সাবমিট করুন ও ফলাফল দেখুন" "Submit Exam & View Instant Result" %}
+                </button>
+            </div>
+        </div>
+    </form>
+    {% else %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-patch-question fs-1 text-muted"></i>
+        <h4 class="mt-3 fw-bold">{% bi "এই অধ্যায়ে এখনো কোনো এমসিকিউ প্রশ্ন যোগ করা হয়নি।" "No MCQ questions have been added to this chapter yet." %}</h4>
+        {% if can_manage %}
+            <div class="mt-3">
+                <a href="{% url 'courses:manage_mcqs' course.slug %}" class="btn btn-10ms">
+                    <i class="bi bi-plus-circle me-1"></i>{% bi "MCQ প্রশ্ন যোগ করুন" "Add MCQ Questions" %}
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const total = {{ total_questions|default:0 }};
+    const answeredSet = new Set();
+    const countEl = document.getElementById("answeredCount");
+    const barEl = document.getElementById("examProgressBar");
+    const timerEl = document.getElementById("examTimer");
+
+    document.querySelectorAll(".mcq-option-input").forEach((input) => {
+        input.addEventListener("change", () => {
+            const qid = input.dataset.qid;
+            answeredSet.add(qid);
+            const card = document.getElementById("card-q-" + qid);
+            if (card) card.classList.add("answered");
+            if (countEl) countEl.textContent = answeredSet.size;
+            if (barEl && total > 0) {
+                barEl.style.width = Math.round((answeredSet.size / total) * 100) + "%";
+            }
+        });
+    });
+
+    if (timerEl) {
+        let secs = 0;
+        setInterval(() => {
+            secs += 1;
+            const m = String(Math.floor(secs / 60)).padStart(2, "0");
+            const s = String(secs % 60).padStart(2, "0");
+            timerEl.textContent = m + ":" + s;
+        }, 1000);
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "কোর্স পরিচালনা" "Manage Courses" %} | Learning Platform BD{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        {% if is_admin_view %}🛡️ All Platform Courses (Admin){% else %}🧑‍🏫 My Courses (Teacher){% endif %}
+                    </h2>
+                    <p class="text-muted mb-0">Create courses, update details, and add YouTube video lessons.</p>
+                </div>
+                <a href="{% url 'courses:create_course' %}" class="btn btn-10ms btn-lg">
+                    ➕ Create New Course
+                </a>
+            </div>
+
+            <div class="row g-3 mt-3">
+                <div class="col-md-3 col-6">
+                    <div class="bg-light rounded-3 p-3 text-center">
+                        <h4 class="fw-bold mb-0">{{ total_courses }}</h4>
+                        <small class="text-muted">All Courses</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="bg-light rounded-3 p-3 text-center">
+                        <h4 class="fw-bold text-success mb-0">{{ published_courses }}</h4>
+                        <small class="text-muted">Published</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="bg-light rounded-3 p-3 text-center">
+                        <h4 class="fw-bold text-warning mb-0">{{ draft_courses }}</h4>
+                        <small class="text-muted">Drafts</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="bg-light rounded-3 p-3 text-center">
+                        <h4 class="fw-bold text-primary mb-0">{{ featured_courses }}</h4>
+                        <small class="text-muted">Featured</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body">
+            <form method="GET">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search courses..." value="{{ search|default:'' }}">
+                    <button class="btn btn-10ms" type="submit">🔍 Search</button>
+                    {% if search %}<a href="{% url 'courses:teacher_course_list' %}" class="btn btn-outline-secondary">Reset</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course</th>
+                        {% if is_admin_view %}<th>Teacher</th>{% endif %}
+                        <th>Price</th>
+                        <th>Videos</th>
+                        <th>Status</th>
+                        <th>Students</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'courses:course_detail' course.slug %}" class="text-decoration-none text-dark fw-bold">
+                                {{ course.title|truncatechars:45 }}
+                            </a>
+                            <div class="small text-muted">
+                                {{ course.category }} · ⭐ {{ course.rating }} ({{ course.review_count }})
+                            </div>
+                        </td>
+                        {% if is_admin_view %}
+                        <td class="small">{{ course.teacher.get_full_name|default:course.teacher.username }}</td>
+                        {% endif %}
+                        <td class="fw-bold text-success">
+                            {% if course.is_free %}FREE{% else %}৳ {{ course.final_price }}{% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-danger bg-opacity-10 text-danger">🎬 {{ course.lesson_count }}</span>
+                        </td>
+                        <td>
+                            {% if course.is_published %}
+                                <span class="badge bg-success">Published</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Draft</span>
+                            {% endif %}
+                            {% if course.is_featured %}
+                                <span class="badge bg-info text-dark">⭐ Featured</span>
+                            {% endif %}
+                        </td>
+                        <td>👨‍🎓 {{ course.total_students }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'courses:manage_curriculum' course.slug %}" class="btn btn-sm btn-warning">
+                                🎬 {% bi "ভিডিও" "Videos" %}
+                            </a>
+                            <a href="{% url 'courses:manage_mcqs' course.slug %}" class="btn btn-sm btn-info text-dark">
+                                📝 MCQ ({{ course.mcq_count }})
+                            </a>
+                            <a href="{% url 'courses:update_course' course.slug %}" class="btn btn-sm btn-outline-primary">
+                                ✏️ {% bi "এডিট" "Edit" %}
+                            </a>
+                            <form method="POST" action="{% url 'courses:toggle_course_publish' course.slug %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if course.is_published %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                    {% if course.is_published %}Unpublish{% else %}Publish{% endif %}
+                                </button>
+                            </form>
+                            <a href="{% url 'courses:delete_course' course.slug %}" class="btn btn-sm btn-outline-danger">🗑️</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if is_admin_view %}7{% else %}6{% endif %}" class="text-center py-5">
+                            <h5 class="text-muted mb-2">No courses yet.</h5>
+                            <a href="{% url 'courses:create_course' %}" class="btn btn-10ms">➕ Create your first course</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

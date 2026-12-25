@@ -1,0 +1,35 @@
+# Secrets
+.env
+
+# Editor / agent folders
+.kilo/
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+
+# Local binaries & helper logs
+bin/
+*.log
+
+# Django generated artifacts
+db.sqlite3
+staticfiles/
+
+# User-generated runtime uploads & large PDFs (official NCTB 17MB+ PDFs auto-download in build.sh on Render!)
+media/*
+!media/books/
+media/books/*
+!media/books/en/
+media/books/en/*
+!media/books/en/Python_for_Everybody_Charles_Severance.pdf
+!media/books/en/Think_Python_2e_Allen_Downey.pdf
+!media/course_thumbnails/
+media/course_thumbnails/*
+!media/course_thumbnails/ch*.jpg
+!media/profile_pics/
+media/profile_pics/*
+!media/profile_pics/teacher_ch*.jpg

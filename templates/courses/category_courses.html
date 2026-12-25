@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ selected_category }} Courses | Learning Platform BD
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ========================================= -->
+    <!-- Category Header -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-lg mb-4">
+
+        <div class="card-body text-center py-4">
+
+            <h1 class="fw-bold mb-2">📚 {{ selected_category }}</h1>
+
+            <p class="text-muted mb-3">
+
+                Show {{ total_courses }} course{{ total_courses|pluralize }} in this category.
+
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                {% for value, label in categories %}
+
+                <a
+
+                    href="{% url 'courses:category_courses' value %}"
+
+                    class="btn btn-sm {% if value == selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+
+                >
+
+                    {{ label }}
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- Featured Courses -->
+    <!-- ========================================= -->
+
+    {% if featured_courses %}
+
+    <h4 class="fw-bold mb-3">⭐ Featured in {{ selected_category }}</h4>
+
+    <div class="row mb-4">
+
+        {% for course in featured_courses %}
+
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+
+            <div class="card h-100 shadow-sm border-0 course-card">
+
+                <div class="position-relative">
+
+                    {% if course.thumbnail %}
+
+                    <img
+                        src="{{ course.thumbnail.url }}"
+                        class="card-img-top"
+                        style="height:200px;object-fit:cover;"
+                        alt="{{ course.title }}"
+                    >
+
+                    {% else %}
+
+                    <img
+                        src="https://via.placeholder.com/600x400?text=Learning+Platform+BD"
+                        class="card-img-top"
+                        style="height:200px;object-fit:cover;"
+                        alt="Course Image"
+                    >
+
+                    {% endif %}
+
+                    <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2">
+
+                        ⭐ Featured
+
+                    </span>
+
+                </div>
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-bold">
+
+                        <a
+
+                            href="{% url 'courses:course_detail' course.slug %}"
+
+                            class="text-decoration-none text-dark"
+
+                        >
+
+                            {{ course.title }}
+
+                        </a>
+
+                    </h5>
+
+                    <div class="small mb-2">👨‍🏫 <strong>{{ course.teacher.username }}</strong></div>
+
+                    <div class="mt-auto">
+
+                        {% if course.discount_price %}
+
+                            <h5 class="text-success mb-1">৳ {{ course.discount_price }}</h5>
+
+                        {% elif course.price == 0 %}
+
+                            <h5 class="text-success mb-0">Free Course</h5>
+
+                        {% else %}
+
+                            <h5 class="text-dark mb-0">৳ {{ course.price }}</h5>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+    <!-- ========================================= -->
+    <!-- All Courses in Category -->
+    <!-- ========================================= -->
+
+    <h4 class="fw-bold mb-3">All {{ selected_category }} Courses</h4>
+
+    <div class="row">
+
+        {% for course in courses %}
+
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+
+            <div class="card h-100 shadow-sm border-0 course-card">
+
+                <div class="position-relative">
+
+                    {% if course.thumbnail %}
+
+                    <img
+                        src="{{ course.thumbnail.url }}"
+                        class="card-img-top"
+                        style="height:220px;object-fit:cover;"
+                        alt="{{ course.title }}"
+                    >
+
+                    {% else %}
+
+                    <img
+                        src="https://via.placeholder.com/600x400?text=Learning+Platform+BD"
+                        class="card-img-top"
+                        style="height:220px;object-fit:cover;"
+                        alt="Course Image"
+                    >
+
+                    {% endif %}
+
+                </div>
+
+                <div class="card-body d-flex flex-column">
+
+                    <span class="badge bg-primary mb-2">{{ course.category }}</span>
+
+                    <h5 class="fw-bold">
+
+                        <a
+
+                            href="{% url 'courses:course_detail' course.slug %}"
+
+                            class="text-decoration-none text-dark"
+
+                        >
+
+                            {{ course.title }}
+
+                        </a>
+
+                    </h5>
+
+                    <p class="text-muted small">
+
+                        {{ course.short_description|truncatechars:90 }}
+
+                    </p>
+
+                    <hr>
+
+                    <div class="small mb-2">👨‍🏫 <strong>{{ course.teacher.username }}</strong></div>
+
+                    <div class="small mb-2">⭐ {{ course.rating }} &nbsp;&nbsp; 👨‍🎓 {{ course.total_students }} Students</div>
+
+                    <div class="small mb-3">🌍 {{ course.language }} · 📘 {{ course.level }} · ⏱️ {{ course.duration }}</div>
+
+                    <div class="mt-auto">
+
+                        {% if course.discount_price %}
+
+                            <h5 class="text-success mb-1">৳ {{ course.discount_price }}</h5>
+
+                            <small class="text-decoration-line-through text-muted">৳ {{ course.price }}</small>
+
+                        {% elif course.price == 0 %}
+
+                            <h5 class="text-success mb-0">Free Course</h5>
+
+                        {% else %}
+
+                            <h5 class="text-dark mb-0">৳ {{ course.price }}</h5>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center py-5">
+
+            <h4 class="text-muted mb-2">📭 No courses in this category yet.</h4>
+
+            <a href="{% url 'courses:course_list' %}" class="btn btn-primary">
+
+                Browse all courses
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users & Roles | Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">👥 Manage Users & Roles</h2>
+            <p class="text-muted mb-0">
+                Total: <strong>{{ total_users }}</strong> ·
+                Admins: <strong>{{ total_admins }}</strong> ·
+                Teachers: <strong>{{ total_teachers }}</strong> ·
+                Students: <strong>{{ total_students }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">← Admin Dashboard</a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search username, name, email, phone...">
+                </div>
+                <div class="col-md-3">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        <option value="ADMIN" {% if role_filter == "ADMIN" %}selected{% endif %}>Admin</option>
+                        <option value="TEACHER" {% if role_filter == "TEACHER" %}selected{% endif %}>Teacher</option>
+                        <option value="STUDENT" {% if role_filter == "STUDENT" %}selected{% endif %}>Student</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-10ms">Filter</button>
+                    <a href="{% url 'courses:admin_users' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>User</th>
+                        <th>Email / Phone</th>
+                        <th>Current Role</th>
+                        <th>Status</th>
+                        <th class="text-end">Change Role / Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ u.get_full_name|default:u.username }}</strong>
+                            <div class="small text-muted">@{{ u.username }}</div>
+                        </td>
+                        <td class="small">
+                            <div>{{ u.email|default:"—" }}</div>
+                            <div class="text-muted">{{ u.phone_number|default:"—" }}</div>
+                        </td>
+                        <td>
+                            <span class="badge {% if u.role == 'ADMIN' %}bg-danger{% elif u.role == 'TEACHER' %}bg-success{% else %}bg-primary{% endif %}">
+                                {{ u.role }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if u.is_active %}<span class="badge bg-success bg-opacity-75">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                            {% if u.is_verified %}<span class="badge bg-info text-dark">Verified</span>{% endif %}
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <form method="POST" action="{% url 'courses:admin_update_user' u.id %}" class="d-inline-flex gap-1 align-items-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_role">
+                                <select name="role" class="form-select form-select-sm" style="width:115px;">
+                                    <option value="STUDENT" {% if u.role == "STUDENT" %}selected{% endif %}>Student</option>
+                                    <option value="TEACHER" {% if u.role == "TEACHER" %}selected{% endif %}>Teacher</option>
+                                    <option value="ADMIN" {% if u.role == "ADMIN" %}selected{% endif %}>Admin</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                            <form method="POST" action="{% url 'courses:admin_update_user' u.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_verified">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Toggle Verified">✓</button>
+                            </form>
+                            {% if u.pk != request.user.pk %}
+                            <form method="POST" action="{% url 'courses:admin_update_user' u.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_active">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

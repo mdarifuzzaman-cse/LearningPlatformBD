@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Curriculum | {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <a href="{% url 'courses:teacher_course_list' %}" class="btn btn-outline-secondary btn-sm mb-2">← Back to Courses</a>
+            <h2 class="fw-bold mb-1">🎬 Manage Sections & YouTube Videos</h2>
+            <p class="text-muted mb-0">
+                Course: <strong>{{ course.title }}</strong> · Total Videos: <span class="badge bg-success">{{ total_lessons }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'courses:update_course' course.slug %}" class="btn btn-outline-primary">✏️ Edit Course Info</a>
+            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-10ms">👁 View Course Page</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT: ADD SECTION + ADD YOUTUBE LESSON FORMS -->
+        <div class="col-lg-5">
+            <!-- Add Section -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-dark text-white rounded-top-4 p-3">
+                    <h6 class="mb-0">📂 Add New Section / Module</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_section">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Section Title</label>
+                            {{ section_form.title }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Display Order</label>
+                            {{ section_form.order }}
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">➕ Add Section</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add YouTube Lesson -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-danger text-white rounded-top-4 p-3">
+                    <h6 class="mb-0"><i class="bi bi-youtube me-2"></i>Add YouTube Video Lesson</h6>
+                </div>
+                <div class="card-body p-4">
+                    {% if sections %}
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_lesson">
+
+                        {% if lesson_form.errors %}
+                            <div class="alert alert-danger small">{{ lesson_form.errors }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Select Section</label>
+                            {{ lesson_form.section }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Lesson Title</label>
+                            {{ lesson_form.title }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">YouTube Video URL</label>
+                            {{ lesson_form.video_url }}
+                            <div class="form-text">
+                                Any YouTube link works (watch, playlist, youtu.be, shorts) — video plays inside our website!
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Duration</label>
+                                {{ lesson_form.duration }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Order</label>
+                                {{ lesson_form.order }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Description (Optional)</label>
+                            {{ lesson_form.description }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Lecture Sheet / PDF (Optional)</label>
+                            {{ lesson_form.lesson_file }}
+                        </div>
+                        <div class="d-flex gap-3 mb-3 small">
+                            <div class="form-check">
+                                {{ lesson_form.is_preview }}
+                                <label class="form-check-label">Free Preview</label>
+                            </div>
+                            <div class="form-check">
+                                {{ lesson_form.is_free }}
+                                <label class="form-check-label">Free Lesson</label>
+                            </div>
+                            <div class="form-check">
+                                {{ lesson_form.is_published }}
+                                <label class="form-check-label">Published</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-10ms w-100">
+                            <i class="bi bi-plus-circle me-1"></i>Add Video Lesson
+                        </button>
+                    </form>
+                    {% else %}
+                        <div class="alert alert-info mb-0">First add a Section above, then add YouTube videos to it.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: EXISTING SECTIONS & LESSONS -->
+        <div class="col-lg-7">
+            {% for section in sections %}
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center p-3">
+                        <h6 class="fw-bold mb-0">{{ section.order }}. {{ section.title }}</h6>
+                        <form method="POST" action="{% url 'courses:delete_section' section.id %}" onsubmit="return confirm('Delete this section and all its lessons?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">🗑️ Delete Section</button>
+                        </form>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for lesson in section.lessons.all %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center gap-3 py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if lesson.youtube_thumbnail_url %}
+                                        <img src="{{ lesson.youtube_thumbnail_url }}" width="88" height="52" class="rounded object-fit-cover" alt="{{ lesson.title }}">
+                                    {% else %}
+                                        <div class="bg-dark text-white rounded d-flex align-items-center justify-content-center" style="width:88px;height:52px;">
+                                            <i class="bi bi-play-btn text-danger fs-4"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold">{{ lesson.order }}. {{ lesson.title }}</div>
+                                        <div class="small text-muted">
+                                            ⏱ {{ lesson.duration }}
+                                            {% if lesson.is_preview %}<span class="badge bg-success ms-1">Free Preview</span>{% endif %}
+                                            {% if not lesson.is_published %}<span class="badge bg-warning text-dark ms-1">Draft</span>{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1 flex-shrink-0">
+                                    <a href="{% url 'courses:lesson_player' lesson.id %}" class="btn btn-sm btn-outline-success" title="Play">▶</a>
+                                    <a href="{% url 'courses:edit_lesson' lesson.id %}" class="btn btn-sm btn-outline-primary" title="Edit">✏️</a>
+                                    <form method="POST" action="{% url 'courses:delete_lesson' lesson.id %}" onsubmit="return confirm('Delete this video lesson?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">🗑️</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="list-group-item text-muted small py-3">No videos in this section yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info">No sections yet. Create your first section on the left!</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}
+Verify Certificate | Learning Platform BD
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ========================================= -->
+    <!-- Search Form -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-lg mb-4">
+
+        <div class="card-body py-4">
+
+            <h1 class="fw-bold mb-1">🔎 Verify a Certificate</h1>
+
+            <p class="text-muted">
+
+                Enter a certificate number (format
+                <code>LPBD-XXXX-XXXX-YYYY-XXXXXX</code>) to confirm its authenticity.
+
+            </p>
+
+            <form method="POST" class="row g-2">
+
+                {% csrf_token %}
+
+                <div class="col-md-8">
+
+                    <input
+
+                        type="text"
+
+                        name="certificate_number"
+
+                        class="form-control form-control-lg"
+
+                        placeholder="LPBD-0001-0002-2026-ABC123"
+
+                        value="{{ certificate_number }}"
+
+                        required
+
+                    >
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <button class="btn btn-primary btn-lg w-100" type="submit">
+
+                        Verify
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% if searched %}
+
+        {% if enrollment %}
+
+        <!-- ========================================= -->
+        <!-- Valid Certificate -->
+        <!-- ========================================= -->
+
+        <div class="card border-0 shadow-lg mb-4 border-start border-success border-4">
+
+            <div class="card-body py-4">
+
+                <div class="d-flex align-items-center mb-3">
+
+                    <h3 class="fw-bold text-success mb-0">✅ Valid Certificate</h3>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <p class="mb-1"><strong>Student:</strong> {{ enrollment.student.get_full_name|default:enrollment.student.username }}</p>
+
+                        <p class="mb-1"><strong>Course:</strong> {{ enrollment.course.title }}</p>
+
+                        <p class="mb-1"><strong>Instructor:</strong> {{ enrollment.course.teacher.username }}</p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p class="mb-1"><strong>Certificate No:</strong> {{ enrollment.certificate_number }}</p>
+
+                        <p class="mb-1"><strong>Completed:</strong> {{ enrollment.completed_at|date:"d M Y" }}</p>
+
+                        <p class="mb-1"><strong>Level:</strong> {{ enrollment.course.level }} · <strong>Duration:</strong> {{ enrollment.course.duration }}</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- ========================================= -->
+        <!-- Invalid Certificate -->
+        <!-- ========================================= -->
+
+        <div class="card border-0 shadow-lg mb-4 border-start border-danger border-4">
+
+            <div class="card-body py-4 text-center">
+
+                <h3 class="fw-bold text-danger mb-2">❌ Certificate not found</h3>
+
+                <p class="text-muted mb-0">
+
+                    No certificate matches
+
+                    <strong>{{ certificate_number }}</strong>.
+
+                    Please check the number and try again.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

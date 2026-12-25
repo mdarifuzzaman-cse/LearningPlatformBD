@@ -1,0 +1,1393 @@
+{% load static lang_tags %}<!DOCTYPE html>
+<html lang="{% if is_bn %}bn{% else %}en{% endif %}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% bi "লার্নিং প্ল্যাটফর্ম বিডি — একাদশ-দ্বাদশ আইসিটি ও অনলাইন শিক্ষা" "Learning Platform BD — HSC ICT & Online Education" %}{% endblock %}</title>
+<script>
+(function() {
+    try {
+        var saved = localStorage.getItem("lpbd_theme");
+        if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+        }
+    } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{% static 'css/modern-ui.css' %}">
+
+<style>
+    :root {
+        --lpbd-primary: #10b981;
+        --lpbd-primary-dark: #059669;
+        --lpbd-accent: #2563eb;
+        --lpbd-indigo: #4f46e5;
+        --lpbd-dark: #0f172a;
+        --lpbd-slate: #1e293b;
+        --lpbd-bg: #f8fafc;
+        --lpbd-bkash: #E2136E;
+        --lpbd-nagad: #F6921E;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        overflow-x: hidden;
+        font-family: "Hind Siliguri", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+        background: var(--lpbd-bg);
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    @media (max-width: 767.98px) {
+        .display-5 { font-size: 1.85rem; }
+        .display-6 { font-size: 1.55rem; }
+        .navbar-brand { font-size: 1.02rem; }
+        .pdf-viewer-frame { height: 62vh !important; min-height: 400px !important; }
+    }
+
+    /* MODERN GLASSMORPHIC NAVBAR */
+    .main-navbar {
+        background: rgba(15, 23, 42, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+        box-shadow: 0 8px 30px rgba(2, 6, 23, .16);
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        padding: 10px 0;
+    }
+
+    .main-navbar .container-fluid {
+        gap: 10px;
+    }
+
+    .navbar-brand {
+        font-weight: 800;
+        font-size: 1.12rem;
+        letter-spacing: -.01em;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-right: 10px;
+        padding: 0;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .brand-icon-box {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #10b981, #2563eb);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, .35);
+    }
+
+    .brand-pill {
+        background: rgba(16, 185, 129, .18);
+        border: 1px solid rgba(16, 185, 129, .4);
+        color: #6ee7b7;
+        font-size: .68rem;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .nav-main-links {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .nav-right-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .main-navbar .nav-link {
+        color: rgba(241, 245, 249, .88) !important;
+        font-weight: 600;
+        font-size: .88rem;
+        margin: 0;
+        padding: 7px 10px !important;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        line-height: 1.2;
+        height: 36px;
+        transition: all .2s ease;
+    }
+
+    .main-navbar .nav-link i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .96em;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .main-navbar .nav-link:hover,
+    .main-navbar .nav-link.active {
+        background: rgba(255, 255, 255, .13);
+        color: #fff !important;
+    }
+
+    /* BILINGUAL LANGUAGE SWITCHER */
+    .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+        height: 36px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .lang-switcher-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 700;
+        line-height: 1;
+        text-decoration: none;
+        color: rgba(255, 255, 255, .78);
+        white-space: nowrap;
+        transition: all .2s ease;
+    }
+
+    .lang-switcher-btn:hover {
+        color: #fff;
+    }
+
+    .lang-switcher-btn.active {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, .4);
+    }
+
+    .user-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: white;
+        font-weight: 600;
+        height: 36px;
+        padding: 0 11px 0 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .1);
+        border: 1px solid rgba(255, 255, 255, .15);
+        font-size: .85rem;
+        line-height: 1;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background .2s;
+    }
+
+    .user-badge:hover {
+        background: rgba(255, 255, 255, .18);
+        color: #fff;
+    }
+
+    .user-badge-name {
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-avatar {
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid rgba(16, 185, 129, .8);
+        flex-shrink: 0;
+    }
+
+    .role-tag {
+        font-size: .64rem;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 3px 6px;
+        border-radius: 6px;
+        background: var(--lpbd-primary);
+        color: #fff;
+        font-weight: 700;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .navbar-action-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 13px !important;
+        font-size: .84rem;
+        line-height: 1;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .navbar-action-btn i {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    /* Compact single-line fit for 1200px–1399px laptop screens */
+    @media (min-width: 1200px) and (max-width: 1399.98px) {
+        .navbar-brand {
+            font-size: 1rem;
+            gap: 7px;
+            margin-right: 6px;
+        }
+        .brand-icon-box {
+            width: 30px;
+            height: 30px;
+            font-size: .95rem;
+        }
+        .main-navbar .nav-link {
+            font-size: .81rem;
+            padding: 6px 8px !important;
+            gap: 5px;
+            height: 34px;
+        }
+        .nav-right-actions {
+            gap: 6px;
+        }
+        .lang-switcher {
+            height: 34px;
+        }
+        .lang-switcher-btn {
+            height: 26px;
+            padding: 0 8px;
+            font-size: .75rem;
+        }
+        .user-badge {
+            height: 34px;
+            font-size: .81rem;
+            padding: 0 9px 0 4px;
+            gap: 6px;
+        }
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+        }
+        .user-badge-name {
+            max-width: 88px;
+        }
+        .navbar-action-btn {
+            height: 34px;
+            padding: 0 10px !important;
+            font-size: .8rem;
+            gap: 5px;
+        }
+    }
+
+    @media (min-width: 1200px) and (max-width: 1319.98px) {
+        .user-badge .role-tag {
+            display: none;
+        }
+    }
+
+    @media (max-width: 1199.98px) {
+        .main-navbar .navbar-collapse {
+            padding-top: 12px;
+        }
+        .nav-main-links {
+            align-items: stretch;
+            gap: 4px;
+        }
+        .main-navbar .nav-link {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .nav-right-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            padding-top: 10px;
+            margin-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            gap: 8px;
+        }
+    }
+
+    .main-content {
+        min-height: calc(100vh - 180px);
+        width: 100%;
+    }
+
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+
+    .btn-10ms {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, .28);
+    }
+
+    .btn-10ms:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .card-modern {
+        border: 1px solid rgba(15, 23, 42, .07);
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+        transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .card-modern:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 36px rgba(15, 23, 42, .09);
+    }
+
+    .alert {
+        border-radius: 14px;
+        border: none;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+    }
+
+    /* FOOTER */
+    .main-footer {
+        background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        color: #94a3b8;
+        margin-top: 64px;
+    }
+
+    .footer-top {
+        padding: 52px 5% 32px;
+    }
+
+    .footer-title {
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 14px;
+        font-size: 1rem;
+    }
+
+    .footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .footer-links li {
+        margin-bottom: 8px;
+    }
+
+    .footer-links a {
+        color: #94a3b8;
+        text-decoration: none;
+        transition: color .2s;
+    }
+
+    .footer-links a:hover {
+        color: var(--lpbd-primary);
+    }
+
+    .footer-bottom {
+        border-top: 1px solid rgba(255,255,255,.08);
+        padding: 18px 20px;
+        text-align: center;
+        font-size: .88rem;
+    }
+
+    .smart-back-btn {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 7px 16px;
+        font-weight: 600;
+        color: #334155;
+        background: #ffffff;
+        transition: all 0.2s ease;
+    }
+
+    .smart-back-btn:hover {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+    }
+
+    @media print {
+        .main-navbar, .main-footer, .no-print, #backToTopBtn { display: none !important; }
+        body { background: #fff !important; }
+    }
+
+    /* 3-LINE "MORE" (≡ আরও) BUTTON */
+    .more-drawer-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(16, 185, 129, .45);
+        background: rgba(16, 185, 129, .18);
+        color: #ecfdf5;
+        font-weight: 700;
+        font-size: .86rem;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .more-drawer-btn:hover {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border-color: #10b981;
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, .35);
+    }
+
+    .hamburger-lines {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 15px;
+        height: 11px;
+        flex-shrink: 0;
+    }
+
+    .hamburger-lines span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+
+    /* GOOGLE-STYLE PROFILE POPUP CARD */
+    .account-menu-anchor {
+        position: relative;
+    }
+
+    .user-badge-trigger {
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: rgba(255, 255, 255, .1);
+    }
+
+    .user-badge-trigger[aria-expanded="true"] {
+        background: rgba(255, 255, 255, .2);
+        border-color: rgba(16, 185, 129, .75);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, .22);
+    }
+
+    .account-popup-card {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: min(370px, calc(100vw - 24px));
+        background: #1b2232;
+        color: #f1f5f9;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 26px;
+        padding: 16px;
+        box-shadow: 0 24px 60px rgba(2, 6, 23, .65);
+        z-index: 1080;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px) scale(.97);
+        transform-origin: top right;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    }
+
+    .account-popup-card.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .account-popup-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background .18s ease, color .18s ease;
+    }
+
+    .account-popup-close:hover {
+        background: rgba(255, 255, 255, .12);
+        color: #fff;
+    }
+
+    .account-hero-box {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 20px;
+        padding: 16px;
+        margin-bottom: 10px;
+    }
+
+    .account-avatar-ring {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335);
+        flex-shrink: 0;
+    }
+
+    .account-avatar-ring img,
+    .account-avatar-fallback {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.7rem;
+        font-weight: 700;
+    }
+
+    .account-avatar-edit {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #1e293b;
+        border: 2px solid #111827;
+        color: #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .72rem;
+        text-decoration: none;
+        transition: background .18s ease, color .18s ease;
+    }
+
+    .account-avatar-edit:hover {
+        background: #10b981;
+        color: #fff;
+    }
+
+    .account-manage-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, .35);
+        background: rgba(255, 255, 255, .04);
+        color: #f8fafc;
+        font-weight: 600;
+        font-size: .86rem;
+        text-decoration: none;
+        transition: background .18s ease, border-color .18s ease;
+    }
+
+    .account-manage-btn:hover {
+        background: rgba(255, 255, 255, .11);
+        border-color: rgba(148, 163, 184, .6);
+        color: #fff;
+    }
+
+    .account-action-group {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 18px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .account-action-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 16px;
+        color: #e2e8f0;
+        text-decoration: none;
+        font-size: .88rem;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(255, 255, 255, .05);
+        transition: background .16s ease, color .16s ease;
+    }
+
+    .account-action-item:last-child {
+        border-bottom: none;
+    }
+
+    .account-action-item:hover {
+        background: rgba(255, 255, 255, .08);
+        color: #fff;
+    }
+
+    .account-action-item.signout-item {
+        color: #fca5a5;
+    }
+
+    .account-action-item.signout-item:hover {
+        background: rgba(239, 68, 68, .15);
+        color: #fecaca;
+    }
+
+    .account-action-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .08);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .92rem;
+        flex-shrink: 0;
+    }
+
+    .account-popup-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding-top: 6px;
+        font-size: .76rem;
+        color: #94a3b8;
+    }
+
+    .account-popup-footer a {
+        color: #94a3b8;
+        text-decoration: none;
+    }
+
+    .account-popup-footer a:hover {
+        color: #fff;
+        text-decoration: underline;
+    }
+
+    /* SLIDE-OUT "MORE" DRAWER (OFFCANVAS) */
+    .more-offcanvas {
+        background: #0f172a;
+        color: #f1f5f9;
+        width: 360px !important;
+        max-width: 92vw;
+        border-left: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .drawer-section-title {
+        font-size: .74rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #94a3b8;
+        font-weight: 700;
+        margin: 16px 0 8px;
+    }
+
+    .drawer-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 9px 12px;
+        border-radius: 11px;
+        color: #e2e8f0;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: .9rem;
+        transition: background .16s ease, color .16s ease, transform .16s ease;
+    }
+
+    .drawer-link:hover {
+        background: rgba(16, 185, 129, .16);
+        color: #fff;
+        transform: translateX(3px);
+    }
+
+    .drawer-link i {
+        font-size: 1.02rem;
+        width: 22px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    /* BACK TO TOP FLOATING BUTTON */
+    #backToTopBtn {
+        position: fixed;
+        right: 22px;
+        bottom: 24px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, #10b981, #2563eb);
+        color: #fff;
+        font-size: 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, .3);
+        cursor: pointer;
+        z-index: 1040;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: all .22s ease;
+    }
+
+    #backToTopBtn.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    #backToTopBtn:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-xl navbar-dark main-navbar">
+    <div class="container-fluid px-3 px-xxl-4">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <span class="brand-icon-box"><i class="bi bi-mortarboard-fill"></i></span>
+            <span>{% bi "লার্নিং প্ল্যাটফর্ম বিডি" "Learning Platform BD" %}</span>
+            <span class="brand-pill d-none d-xxl-inline-flex">HSC ICT</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 d-xl-none">
+            <!-- Mobile Theme Toggle -->
+            <button type="button"
+                    class="theme-toggle-btn js-theme-toggle"
+                    title="{% bi 'ডার্ক / লাইট মোড পরিবর্তন' 'Toggle Dark / Light Mode' %}"
+                    aria-label="Toggle theme">
+                <i class="bi bi-moon-stars-fill"></i>
+            </button>
+            <!-- Mobile Quick Language Toggle -->
+            <a href="{% url 'set_language' other_lang %}?next={{ request.get_full_path|urlencode }}"
+               class="btn btn-sm btn-outline-light rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1"
+               title="{% bi 'ভাষা পরিবর্তন করুন' 'Switch Language' %}">
+                <i class="bi bi-translate"></i><span>{% if is_bn %}EN{% else %}বাংলা{% endif %}</span>
+            </a>
+            <!-- Mobile 3-Line More Drawer Button -->
+            <button type="button"
+                    class="more-drawer-btn px-2"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#moreMenuDrawer"
+                    aria-controls="moreMenuDrawer">
+                <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>{% bi "আরও" "More" %}</span>
+            </button>
+        </div>
+
+        {% with current_url=request.resolver_match.url_name %}
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav nav-main-links me-auto mb-2 mb-xl-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if current_url == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                        <i class="bi bi-house-door"></i><span>{% bi "হোম" "Home" %}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_url == 'course_list' %}active{% endif %}" href="{% url 'courses:course_list' %}">
+                        <i class="bi bi-collection-play"></i><span>{% bi "কোর্সসমূহ" "Courses" %}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_url == 'book_library' or current_url == 'course_pdf' or current_url == 'read_library_book' %}active{% endif %}" href="{% url 'courses:book_library' %}">
+                        <i class="bi bi-file-earmark-pdf text-warning"></i><span>{% bi "বই ও PDF" "ICT PDFs" %}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current_url == 'verify_certificate' or current_url == 'verify_certificate_detail' %}active{% endif %}" href="{% url 'courses:verify_certificate' %}">
+                        <i class="bi bi-patch-check"></i><span>{% bi "সনদ যাচাই" "Verify" %}</span>
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_url == 'dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">
+                            <i class="bi bi-speedometer2"></i><span>{% bi "ড্যাশবোর্ড" "Dashboard" %}</span>
+                        </a>
+                    </li>
+
+                    {% if user.role == "STUDENT" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_url == 'my_courses' %}active{% endif %}" href="{% url 'courses:my_courses' %}">
+                                <i class="bi bi-journal-bookmark"></i><span>{% bi "আমার কোর্স" "My Courses" %}</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == "TEACHER" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_url == 'teacher_course_list' %}active{% endif %}" href="{% url 'courses:teacher_course_list' %}">
+                                <i class="bi bi-easel"></i><span>{% bi "কোর্স পরিচালনা" "Manage Courses" %}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_url == 'create_course' %}active{% endif %}" href="{% url 'courses:create_course' %}">
+                                <i class="bi bi-plus-circle"></i><span>{% bi "নতুন কোর্স" "Create Course" %}</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == "ADMIN" or user.is_superuser %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-shield-lock"></i><span>{% bi "অ্যাডমিন" "Admin" %}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-secondary">
+                                <li><a class="dropdown-item" href="{% url 'courses:admin_payments' %}"><i class="bi bi-cash-coin me-2 text-warning"></i>{% bi "বিকাশ / নগদ পেমেন্ট অনুমোদন" "Approve bKash / Nagad Payments" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'courses:teacher_course_list' %}"><i class="bi bi-book me-2 text-info"></i>{% bi "সকল কোর্স, PDF ও MCQ পরিচালনা" "Manage All Courses, PDFs & MCQs" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'courses:manage_books' %}"><i class="bi bi-journal-arrow-up me-2 text-success"></i>{% bi "একাধিক লেখকের বই আপলোড (বাংলা/EN)" "Manage Multi-Writer Books (BN/EN)" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'courses:create_course' %}"><i class="bi bi-plus-circle me-2 text-success"></i>{% bi "নতুন কোর্স তৈরি করুন" "Create New Course" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'courses:admin_users' %}"><i class="bi bi-people me-2 text-primary"></i>{% bi "ইউজার ও রোল পরিচালনা" "Manage Users & Roles" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'courses:admin_reviews' %}"><i class="bi bi-star me-2 text-warning"></i>{% bi "শিক্ষক মূল্যায়ণ ও রিভিউ" "Teacher Evaluations & Reviews" %}</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-2"></i>{% bi "Django অ্যাডমিন প্যানেল" "Django Admin Panel" %}</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Desktop 3-Line "More" (≡ আরও) Drawer Trigger -->
+                <li class="nav-item ms-xl-1">
+                    <button type="button"
+                            class="more-drawer-btn"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#moreMenuDrawer"
+                            aria-controls="moreMenuDrawer">
+                        <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span>{% bi "আরও" "More" %}</span>
+                    </button>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav nav-right-actions align-items-xl-center">
+                <!-- Desktop Theme Switcher (Dark / Light Mode) -->
+                <li class="nav-item d-none d-xl-flex align-items-center">
+                    <button type="button"
+                            class="theme-toggle-btn js-theme-toggle"
+                            title="{% bi 'ডার্ক / লাইট মোড পরিবর্তন' 'Toggle Dark / Light Mode' %}"
+                            aria-label="Toggle theme">
+                        <i class="bi bi-moon-stars-fill"></i>
+                    </button>
+                </li>
+                <!-- Desktop Bilingual Language Switcher Pill -->
+                <li class="nav-item d-none d-xl-flex align-items-center">
+                    <div class="lang-switcher" title="{% bi 'ভাষা পরিবর্তন করুন (বাংলা / English)' 'Switch Language (Bangla / English)' %}">
+                        <i class="bi bi-translate text-info ms-2 me-1 small d-none d-xxl-inline-flex"></i>
+                        <a href="{% url 'set_language' 'bn' %}?next={{ request.get_full_path|urlencode }}"
+                           class="lang-switcher-btn {% if is_bn %}active{% endif %}">বাংলা</a>
+                        <a href="{% url 'set_language' 'en' %}?next={{ request.get_full_path|urlencode }}"
+                           class="lang-switcher-btn {% if not is_bn %}active{% endif %}">EN</a>
+                    </div>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <!-- GOOGLE-STYLE INTERACTIVE PROFILE BUTTON + POPUP CARD -->
+                    <li class="nav-item d-flex align-items-center account-menu-anchor">
+                        <button type="button"
+                                id="accountMenuTrigger"
+                                class="user-badge user-badge-trigger"
+                                aria-expanded="false"
+                                aria-controls="accountPopupCard"
+                                title="{{ user.get_full_name|default:user.username }}">
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" class="user-avatar" alt="Profile">
+                            {% else %}
+                                <i class="bi bi-person-circle fs-5 ms-1"></i>
+                            {% endif %}
+                            <span class="user-badge-name">{{ user.get_full_name|default:user.username }}</span>
+                            <span class="role-tag">{{ user.role }}</span>
+                            <i class="bi bi-chevron-down small opacity-75"></i>
+                        </button>
+
+                        <!-- Floating Google-Style Account Card -->
+                        <div id="accountPopupCard" class="account-popup-card" role="dialog" aria-label="Account Menu">
+                            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                                <span class="small text-secondary fw-semibold">
+                                    {% bi "লার্নিং প্ল্যাটফর্ম বিডি অ্যাকাউন্ট" "Learning Platform BD Account" %}
+                                </span>
+                                <button type="button" id="accountPopupClose" class="account-popup-close" aria-label="Close">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+
+                            <!-- User Identity Card -->
+                            <div class="account-hero-box">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="account-avatar-ring">
+                                        {% if user.profile_picture %}
+                                            <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                                        {% else %}
+                                            <div class="account-avatar-fallback">
+                                                {{ user.first_name|default:user.username|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <a href="{% url 'accounts:profile' %}" class="account-avatar-edit" title="{% bi 'ছবি পরিবর্তন করুন' 'Edit profile picture' %}">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                    </div>
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="fw-bold text-white text-truncate fs-6">
+                                            {{ user.get_full_name|default:user.username }}
+                                        </div>
+                                        <div class="small text-secondary text-truncate">
+                                            {{ user.email|default:user.username }}
+                                        </div>
+                                        <div class="mt-1 d-flex align-items-center gap-1 flex-wrap">
+                                            <span class="role-tag">{{ user.role }}</span>
+                                            {% if user.is_verified %}
+                                                <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25" style="font-size:.66rem;">
+                                                    <i class="bi bi-patch-check-fill me-1"></i>Verified
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="{% url 'accounts:profile' %}" class="account-manage-btn">
+                                    <i class="bi bi-person-gear text-info"></i>
+                                    <span>{% bi "অ্যাকাউন্ট পরিচালনা করুন" "Manage your Account" %}</span>
+                                </a>
+                            </div>
+
+                            <!-- Quick Workspace Links -->
+                            <div class="account-action-group">
+                                <a href="{% url 'accounts:dashboard' %}" class="account-action-item">
+                                    <span class="account-action-icon text-info"><i class="bi bi-speedometer2"></i></span>
+                                    <span>{% bi "আমার ড্যাশবোর্ড" "My Dashboard" %}</span>
+                                </a>
+                                {% if user.role == "STUDENT" %}
+                                    <a href="{% url 'courses:my_courses' %}" class="account-action-item">
+                                        <span class="account-action-icon text-success"><i class="bi bi-journal-bookmark"></i></span>
+                                        <span>{% bi "আমার কোর্সসমূহ" "My Courses" %}</span>
+                                    </a>
+                                    <a href="{% url 'courses:my_certificates' %}" class="account-action-item">
+                                        <span class="account-action-icon text-warning"><i class="bi bi-award"></i></span>
+                                        <span>{% bi "আমার সনদপত্র" "My Certificates" %}</span>
+                                    </a>
+                                    <a href="{% url 'courses:payment_history' %}" class="account-action-item">
+                                        <span class="account-action-icon text-primary"><i class="bi bi-credit-card"></i></span>
+                                        <span>{% bi "পেমেন্ট হিস্ট্রি" "Payment History" %}</span>
+                                    </a>
+                                {% elif user.role == "TEACHER" %}
+                                    <a href="{% url 'courses:teacher_course_list' %}" class="account-action-item">
+                                        <span class="account-action-icon text-success"><i class="bi bi-easel"></i></span>
+                                        <span>{% bi "কোর্স পরিচালনা" "Manage Courses" %}</span>
+                                    </a>
+                                    <a href="{% url 'courses:manage_books' %}" class="account-action-item">
+                                        <span class="account-action-icon text-warning"><i class="bi bi-journal-arrow-up"></i></span>
+                                        <span>{% bi "বই আপলোড (বাংলা / EN)" "Upload Books (BN / EN)" %}</span>
+                                    </a>
+                                {% elif user.role == "ADMIN" or user.is_superuser %}
+                                    <a href="{% url 'courses:admin_payments' %}" class="account-action-item">
+                                        <span class="account-action-icon text-warning"><i class="bi bi-cash-coin"></i></span>
+                                        <span>{% bi "পেমেন্ট অনুমোদন" "Approve Payments" %}</span>
+                                    </a>
+                                    <a href="{% url 'courses:manage_books' %}" class="account-action-item">
+                                        <span class="account-action-icon text-success"><i class="bi bi-journal-arrow-up"></i></span>
+                                        <span>{% bi "বই আপলোড ও পরিচালনা" "Manage Multi-Writer Books" %}</span>
+                                    </a>
+                                {% endif %}
+                                <a href="{% url 'accounts:change_password' %}" class="account-action-item">
+                                    <span class="account-action-icon text-secondary"><i class="bi bi-key"></i></span>
+                                    <span>{% bi "পাসওয়ার্ড পরিবর্তন করুন" "Change Password" %}</span>
+                                </a>
+                            </div>
+
+                            <!-- Google Login / Add Account / Sign Out -->
+                            <div class="account-action-group">
+                                <a href="{% url 'accounts:google_login' %}" class="account-action-item">
+                                    <span class="account-action-icon bg-white">
+                                        <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+                                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                        </svg>
+                                    </span>
+                                    <span>{% bi "Google অ্যাকাউন্ট দিয়ে সাইন ইন" "Continue with Google" %}</span>
+                                </a>
+                                <a href="{% url 'accounts:switch_account' %}" class="account-action-item">
+                                    <span class="account-action-icon text-light"><i class="bi bi-person-plus"></i></span>
+                                    <span>{% bi "অন্য অ্যাকাউন্ট যোগ করুন" "Add another account" %}</span>
+                                </a>
+                                <a href="{% url 'accounts:logout' %}" class="account-action-item signout-item">
+                                    <span class="account-action-icon text-danger"><i class="bi bi-box-arrow-right"></i></span>
+                                    <span>{% bi "সাইন আউট (লগআউট)" "Sign out" %}</span>
+                                </a>
+                            </div>
+
+                            <div class="account-popup-footer">
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#policyTermsModal">{% bi "গোপনীয়তা নীতি" "Privacy Policy" %}</a>
+                                <span>&bull;</span>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#policyTermsModal">{% bi "ব্যবহারের শর্তাবলি" "Terms of Service" %}</a>
+                            </div>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="nav-item d-flex align-items-center">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-sm navbar-action-btn">
+                            <i class="bi bi-box-arrow-in-right"></i><span>{% bi "লগইন" "Login" %}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item d-flex align-items-center">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-10ms btn-sm navbar-action-btn">
+                            <i class="bi bi-person-plus"></i><span>{% bi "ফ্রি রেজিস্ট্রেশন" "Register Free" %}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endwith %}
+    </div>
+</nav>
+
+<!-- =========================================================
+     3-LINE "MORE" (≡ আরও) MODERN SLIDE-OUT DRAWER
+========================================================= -->
+<div class="offcanvas offcanvas-end more-offcanvas" tabindex="-1" id="moreMenuDrawer" aria-labelledby="moreMenuDrawerLabel">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-icon-box" style="width:30px;height:30px;font-size:.95rem;"><i class="bi bi-mortarboard-fill"></i></span>
+            <h5 class="offcanvas-title fw-bold mb-0 text-white" id="moreMenuDrawerLabel">
+                {% bi "আরও মেনু ও দ্রুত অ্যাক্সেস" "More Menu & Quick Access" %}
+            </h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <!-- Quick Course Search -->
+        <form method="GET" action="{% url 'courses:search_courses' %}" class="mb-3">
+            <div class="input-group">
+                <input type="text"
+                       name="q"
+                       class="form-control bg-dark text-white border-secondary"
+                       placeholder="{% bi 'কোর্স, অধ্যায় বা টপিক খুঁজুন...' 'Search courses or chapters...' %}">
+                <button type="submit" class="btn btn-10ms px-3">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+
+        <!-- Core Navigation -->
+        <div class="drawer-section-title">{% bi "মূল নেভিগেশন" "Main Navigation" %}</div>
+        <a href="{% url 'home' %}" class="drawer-link"><i class="bi bi-house-door text-info"></i><span>{% bi "হোম পেইজ" "Home" %}</span></a>
+        <a href="{% url 'courses:course_list' %}" class="drawer-link"><i class="bi bi-collection-play text-success"></i><span>{% bi "সকল অধ্যায় কোর্স" "All Courses" %}</span></a>
+        <a href="{% url 'courses:book_library' %}" class="drawer-link"><i class="bi bi-book-half text-warning"></i><span>{% bi "একাধিক লেখকের বই (বাংলা ও EN)" "Multi-Writer Books (BN & EN)" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?price=Free" class="drawer-link"><i class="bi bi-gift text-success"></i><span>{% bi "ফ্রি কোর্সসমূহ" "Free Courses" %}</span></a>
+        <a href="{% url 'courses:verify_certificate' %}" class="drawer-link"><i class="bi bi-patch-check text-primary"></i><span>{% bi "অনলাইন সনদ যাচাই" "Verify Certificate" %}</span></a>
+
+        <!-- HSC ICT 6 Chapters Quick Jump -->
+        <div class="drawer-section-title">{% bi "একাদশ-দ্বাদশ আইসিটি অধ্যায়" "HSC ICT Chapters" %}</div>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+1" class="drawer-link"><i class="bi bi-1-circle text-info"></i><span>{% bi "অধ্যায় ১: বিশ্ব ও বাংলাদেশ প্রেক্ষিত" "Ch. 1: World & Bangladesh" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+2" class="drawer-link"><i class="bi bi-2-circle text-info"></i><span>{% bi "অধ্যায় ২: কমিউনিকেশন ও নেটওয়ার্কিং" "Ch. 2: Networking" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+3" class="drawer-link"><i class="bi bi-3-circle text-info"></i><span>{% bi "অধ্যায় ৩: সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস" "Ch. 3: Number Systems" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+4" class="drawer-link"><i class="bi bi-4-circle text-info"></i><span>{% bi "অধ্যায় ৪: ওয়েব ডিজাইন ও HTML" "Ch. 4: Web Design & HTML" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+5" class="drawer-link"><i class="bi bi-5-circle text-info"></i><span>{% bi "অধ্যায় ৫: প্রোগ্রামিং ভাষা (পাইথন)" "Ch. 5: Python Programming" %}</span></a>
+        <a href="{% url 'courses:course_list' %}?search=Chapter+6" class="drawer-link"><i class="bi bi-6-circle text-info"></i><span>{% bi "অধ্যায় ৬: ডেটাবেজ (DBMS)" "Ch. 6: Database (DBMS)" %}</span></a>
+
+        <!-- Account Section inside Drawer -->
+        <div class="drawer-section-title">{% bi "অ্যাকাউন্ট ও ড্যাশবোর্ড" "Account & Workspace" %}</div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}" class="drawer-link"><i class="bi bi-speedometer2 text-info"></i><span>{% bi "আমার ড্যাশবোর্ড" "My Dashboard" %}</span></a>
+            <a href="{% url 'accounts:profile' %}" class="drawer-link"><i class="bi bi-person-circle text-primary"></i><span>{% bi "আমার প্রোফাইল" "My Profile" %}</span></a>
+            {% if user.role == "STUDENT" %}
+                <a href="{% url 'courses:my_courses' %}" class="drawer-link"><i class="bi bi-journal-bookmark text-success"></i><span>{% bi "আমার কোর্সসমূহ" "My Courses" %}</span></a>
+                <a href="{% url 'courses:my_certificates' %}" class="drawer-link"><i class="bi bi-award text-warning"></i><span>{% bi "আমার সনদপত্র" "My Certificates" %}</span></a>
+                <a href="{% url 'courses:payment_history' %}" class="drawer-link"><i class="bi bi-credit-card text-info"></i><span>{% bi "পেমেন্ট হিস্ট্রি" "Payment History" %}</span></a>
+            {% endif %}
+            {% if user.role == "TEACHER" or user.role == "ADMIN" or user.is_superuser %}
+                <a href="{% url 'courses:teacher_course_list' %}" class="drawer-link"><i class="bi bi-easel text-success"></i><span>{% bi "কোর্স পরিচালনা" "Manage Courses" %}</span></a>
+                <a href="{% url 'courses:manage_books' %}" class="drawer-link"><i class="bi bi-journal-arrow-up text-warning"></i><span>{% bi "একাধিক লেখকের বই আপলোড" "Manage Multi-Writer Books" %}</span></a>
+            {% endif %}
+            {% if user.role == "ADMIN" or user.is_superuser %}
+                <a href="{% url 'courses:admin_payments' %}" class="drawer-link"><i class="bi bi-cash-coin text-warning"></i><span>{% bi "পেমেন্ট অনুমোদন" "Approve Payments" %}</span></a>
+                <a href="{% url 'courses:admin_users' %}" class="drawer-link"><i class="bi bi-people text-primary"></i><span>{% bi "ইউজার পরিচালনা" "Manage Users" %}</span></a>
+            {% endif %}
+            <a href="{% url 'accounts:change_password' %}" class="drawer-link"><i class="bi bi-key text-secondary"></i><span>{% bi "পাসওয়ার্ড পরিবর্তন" "Change Password" %}</span></a>
+            <a href="{% url 'accounts:switch_account' %}" class="drawer-link"><i class="bi bi-person-plus text-info"></i><span>{% bi "অন্য অ্যাকাউন্ট যোগ করুন" "Add Another Account" %}</span></a>
+            <a href="{% url 'accounts:logout' %}" class="drawer-link text-danger"><i class="bi bi-box-arrow-right text-danger"></i><span>{% bi "সাইন আউট (লগআউট)" "Sign Out" %}</span></a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="drawer-link"><i class="bi bi-box-arrow-in-right text-success"></i><span>{% bi "লগইন করুন" "Login" %}</span></a>
+            <a href="{% url 'accounts:register' %}" class="drawer-link"><i class="bi bi-person-plus text-info"></i><span>{% bi "ফ্রি রেজিস্ট্রেশন" "Register Free" %}</span></a>
+            <a href="{% url 'accounts:google_login' %}" class="drawer-link"><i class="bi bi-google text-warning"></i><span>{% bi "Google দিয়ে লগইন করুন" "Continue with Google" %}</span></a>
+        {% endif %}
+
+        <!-- Language & Support Footer -->
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-secondary">{% bi "থিম মোড" "Theme Mode" %}</span>
+                <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 js-theme-toggle d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-moon-stars-fill"></i>
+                    <span class="js-theme-label">{% bi "ডার্ক / লাইট" "Dark / Light" %}</span>
+                </button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-secondary">{% bi "ভাষা নির্বাচন" "Language" %}</span>
+                <div class="lang-switcher">
+                    <a href="{% url 'set_language' 'bn' %}?next={{ request.get_full_path|urlencode }}"
+                       class="lang-switcher-btn {% if is_bn %}active{% endif %}">বাংলা</a>
+                    <a href="{% url 'set_language' 'en' %}?next={{ request.get_full_path|urlencode }}"
+                       class="lang-switcher-btn {% if not is_bn %}active{% endif %}">EN</a>
+                </div>
+            </div>
+            <div class="p-3 rounded-3 bg-white bg-opacity-10 small text-white-50">
+                <div class="fw-bold text-white mb-1"><i class="bi bi-headset text-success me-1"></i>{% bi "পেমেন্ট ও সহায়তা" "Payment & Support" %}</div>
+                <div>bKash: <strong class="text-white">01746-974946</strong></div>
+                <div>Nagad: <strong class="text-white">01939-931139</strong></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+<div class="container mt-3 no-print">
+    {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="main-footer">
+    <div class="container-fluid footer-top">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <h5 class="footer-title">
+                    <i class="bi bi-mortarboard-fill text-success me-2"></i>
+                    {% bi "লার্নিং প্ল্যাটফর্ম বিডি" "Learning Platform BD" %}
+                </h5>
+                <p class="small mb-3">
+                    {% bi "একাদশ-দ্বাদশ শ্রেণির আইসিটি (২০২৬-২০২৭ নতুন সিলেবাস) ভিত্তিক বাংলাদেশের আধুনিক অনলাইন শিক্ষা প্ল্যাটফর্ম — প্রতিটি অধ্যায়ের ভিডিও ক্লাস, মূল বইয়ের পিডিএফ, ২০টি এমসিকিউ মডেল টেস্ট, বিকাশ/নগদ পেমেন্ট, শিক্ষক মূল্যায়ণ এবং ভেরিফায়েড সনদ।" "Modern Bangladeshi online learning platform built around the 2026-2027 NCTB HSC ICT textbook — chapter video classes, full & chapter PDFs, 20-MCQ auto-graded exams, bKash/Nagad payments, teacher evaluations, and verified certificates." %}
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge" style="background:#E2136E;">bKash</span>
+                    <span class="badge" style="background:#F6921E;">Nagad</span>
+                    <span class="badge bg-danger"><i class="bi bi-youtube me-1"></i>YouTube HD</span>
+                    <span class="badge bg-primary"><i class="bi bi-file-earmark-pdf me-1"></i>NCTB PDF</span>
+                    <span class="badge bg-success"><i class="bi bi-ui-checks me-1"></i>120 MCQs</span>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <h6 class="footer-title">{% bi "এক্সপ্লোর করুন" "Explore" %}</h6>
+                <ul class="footer-links small">
+                    <li><a href="{% url 'home' %}">{% bi "হোম পেইজ" "Home" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}">{% bi "সকল অধ্যায় কোর্স" "All Chapter Courses" %}</a></li>
+                    <li><a href="{% url 'courses:book_library' %}">{% bi "সম্পূর্ণ আইসিটি বই PDF" "Full ICT Book PDF" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?price=Free">{% bi "ফ্রি কোর্সসমূহ" "Free Courses" %}</a></li>
+                    <li><a href="{% url 'courses:verify_certificate' %}">{% bi "সনদ যাচাই করুন" "Verify Certificate" %}</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">{% bi "একাদশ-দ্বাদশ আইসিটি অধ্যায়" "HSC ICT Chapters" %}</h6>
+                <ul class="footer-links small">
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+1">{% bi "অধ্যায় ১: বিশ্ব ও বাংলাদেশ প্রেক্ষিত" "Ch. 1: World & Bangladesh" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+2">{% bi "অধ্যায় ২: কমিউনিকেশন ও নেটওয়ার্কিং" "Ch. 2: Networking" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+3">{% bi "অধ্যায় ৩: সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস" "Ch. 3: Number Systems" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+4">{% bi "অধ্যায় ৪: ওয়েব ডিজাইন ও HTML" "Ch. 4: Web Design & HTML" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+5">{% bi "অধ্যায় ৫: প্রোগ্রামিং ভাষা (পাইথন)" "Ch. 5: Python Programming" %}</a></li>
+                    <li><a href="{% url 'courses:course_list' %}?search=Chapter+6">{% bi "অধ্যায় ৬: ডেটাবেজ (DBMS)" "Ch. 6: Database (DBMS)" %}</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">{% bi "অ্যাকাউন্ট ও ভাষা" "Account & Language" %}</h6>
+                <ul class="footer-links small">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'accounts:dashboard' %}">{% bi "আমার ড্যাশবোর্ড" "My Dashboard" %}</a></li>
+                        <li><a href="{% url 'accounts:profile' %}">{% bi "আমার প্রোফাইল" "My Profile" %}</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login' %}">{% bi "শিক্ষার্থী / শিক্ষক লগইন" "Student / Teacher Login" %}</a></li>
+                        <li><a href="{% url 'accounts:register' %}">{% bi "ফ্রি অ্যাকাউন্ট তৈরি করুন" "Create Free Account" %}</a></li>
+                    {% endif %}
+                    <li class="mt-2">
+                        <a href="{% url 'set_language' other_lang %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                            <i class="bi bi-translate me-1"></i>
+                            {% bi "Switch to English" "বাংলা ভাষায় দেখুন" %}
+                        </a>
+                    </li>
+                    <li class="mt-2"><span class="text-secondary"><i class="bi bi-geo-alt me-1"></i>{% bi "ঢাকা, বাংলাদেশ" "Dhaka, Bangladesh" %}</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; {% now "Y" %} <strong>{% bi "লার্নিং প্ল্যাটফর্ম বিডি" "Learning Platform BD" %}</strong> — {% bi "একাদশ-দ্বাদশ আইসিটি ও অনলাইন শিক্ষা প্ল্যাটফর্ম।" "HSC ICT & Online Education Platform. All Rights Reserved." %}
+    </div>
+</footer>
+
+<!-- Privacy Policy & Terms of Service Modal -->
+<div class="modal fade" id="policyTermsModal" tabindex="-1" aria-labelledby="policyTermsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white border-0">
+                <h5 class="modal-title fw-bold" id="policyTermsModalLabel">
+                    <i class="bi bi-shield-check text-success me-2"></i>
+                    {% bi "গোপনীয়তা নীতি ও ব্যবহারের শর্তাবলি" "Privacy Policy & Terms of Service" %}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 small lh-lg text-secondary">
+                <h6 class="fw-bold text-dark">{% bi "১. ব্যক্তিগত তথ্যের সুরক্ষা" "1. Privacy & Data Protection" %}</h6>
+                <p>{% bi "আপনার নাম, ইমেইল, ফোন নম্বর ও শেখার অগ্রগতি শুধুমাত্র কোর্স পরিচালনা, পেমেন্ট যাচাই এবং ভেরিফায়েড সনদ প্রদানের কাজে ব্যবহৃত হয়। আপনার পাসওয়ার্ড সম্পূর্ণ এনক্রিপ্টেড অবস্থায় সংরক্ষিত থাকে।" "Your name, email, phone number, and learning progress are used solely for course access, payment verification, and verified certificate issuance. Passwords are stored securely hashed." %}</p>
+                <h6 class="fw-bold text-dark">{% bi "২. শিক্ষামূলক ব্যবহার ও কপিরাইট" "2. Educational Use & Content Policy" %}</h6>
+                <p class="mb-0">{% bi "এই প্ল্যাটফর্মের ভিডিও ক্লাস, MCQ পরীক্ষা এবং PDF বই শুধুমাত্র শিক্ষার্থীদের ব্যক্তিগত পড়াশোনার জন্য। অনুমতি ছাড়া বাণিজ্যিক পুনঃবিতরণ নিষিদ্ধ।" "Course lectures, MCQ exams, and PDF books hosted on Learning Platform BD are provided for personal educational study only." %}</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-10ms px-4" data-bs-dismiss="modal">{% bi "ঠিক আছে" "Got it" %}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to Top Button -->
+<button type="button" id="backToTopBtn" title="{% bi 'উপরে যান' 'Back to Top' %}" aria-label="Back to Top">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+    // Google-style Account Popup Card Toggle
+    const trigger = document.getElementById("accountMenuTrigger");
+    const popup = document.getElementById("accountPopupCard");
+    const closeBtn = document.getElementById("accountPopupClose");
+
+    if (trigger && popup) {
+        function setOpen(isOpen) {
+            popup.classList.toggle("open", isOpen);
+            trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        }
+
+        trigger.addEventListener("click", function(e) {
+            e.stopPropagation();
+            setOpen(!popup.classList.contains("open"));
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener("click", function() {
+                setOpen(false);
+            });
+        }
+
+        document.addEventListener("click", function(e) {
+            if (popup.classList.contains("open") && !popup.contains(e.target) && !trigger.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape" && popup.classList.contains("open")) {
+                setOpen(false);
+            }
+        });
+    }
+
+    // Dark / Light Theme Switcher
+    const themeBtns = document.querySelectorAll(".js-theme-toggle");
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try { localStorage.setItem("lpbd_theme", theme); } catch (e) {}
+        themeBtns.forEach(function(btn) {
+            const icon = btn.querySelector("i");
+            if (icon) {
+                icon.className = theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+            }
+            const lbl = btn.querySelector(".js-theme-label");
+            if (lbl) {
+                lbl.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+            }
+        });
+    }
+    const initialTheme = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(initialTheme);
+    themeBtns.forEach(function(btn) {
+        btn.addEventListener("click", function() {
+            const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            applyTheme(next);
+        });
+    });
+
+    // Smooth Scroll Reveal
+    const revealEls = document.querySelectorAll(".reveal-on-scroll");
+    if (revealEls.length && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("revealed");
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        revealEls.forEach(function(el) { io.observe(el); });
+    } else {
+        revealEls.forEach(function(el) { el.classList.add("revealed"); });
+    }
+
+    // Back to Top Button Visibility
+    const topBtn = document.getElementById("backToTopBtn");
+    if (topBtn) {
+        window.addEventListener("scroll", function() {
+            topBtn.classList.toggle("visible", window.scrollY > 360);
+        }, { passive: true });
+        topBtn.addEventListener("click", function() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

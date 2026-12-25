@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "একাধিক লেখকের আইসিটি বই (বাংলা ও ইংরেজি ভার্সন) | লার্নিং প্ল্যাটফর্ম বিডি" "Multi-Writer HSC ICT Books (Bangla & English Versions) | Learning Platform BD" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.library-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #065f46 100%);
+    color: #fff;
+    padding: 52px 0 46px;
+}
+.pdf-viewer-frame {
+    width: 100%;
+    height: 76vh;
+    min-height: 540px;
+    border: 0;
+    border-radius: 14px;
+    background: #1e293b;
+}
+.chapter-pill-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.writer-book-card {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+.writer-book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, .11);
+}
+.book-cover-box {
+    width: 82px;
+    min-width: 82px;
+    height: 112px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #0f172a 0%, #1d4ed8 60%, #10b981 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, .18);
+}
+.book-cover-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.version-row {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.version-filter-pill {
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: .88rem;
+    padding: 7px 16px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="library-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 px-3 py-2 rounded-pill mb-3">
+                    <i class="bi bi-book-half me-1"></i>
+                    {% bi "বাংলা ও ইংরেজি উভয় ভার্সন — একাধিক জনপ্রিয় লেখকের বই" "Bangla & English Versions — Multi-Writer Textbook Library" %}
+                </span>
+                <h1 class="display-6 fw-bold mb-3">
+                    {% bi "একাদশ-দ্বাদশ শ্রেণির আইসিটি বুক লাইব্রেরি (বাংলা ও English Version)" "HSC (Class 11–12) ICT Multi-Writer Book Library (Bangla & English)" %}
+                </h1>
+                <p class="text-white-50 fs-6 mb-4">
+                    {% bi "NCTB মূল পাঠ্যবইসহ বাংলাদেশের সেরা লেখকদের বাংলা ও ইংরেজি ভার্সনের HSC ICT বই সরাসরি ওয়েবসাইটে পড়ুন অথবা ডাউনলোড করুন। সাথে থাকছে অধ্যায়ভিত্তিক পিডিএফ, ভিডিও ক্লাস ও ২০টি MCQ মডেল টেস্ট।" "Read or download official NCTB textbooks alongside top Bangladeshi writers' HSC ICT books in both Bangla and English versions, plus chapter PDFs, video lectures, and 20-MCQ exams." %}
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#multi-writer-books" class="btn btn-10ms btn-lg px-4">
+                        <i class="bi bi-bookshelf me-2"></i>{% bi "লেখকদের বই দেখুন" "Browse Writers' Books" %}
+                    </a>
+                    {% if full_book_available %}
+                        <a href="#full-book-reader" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-eye me-2"></i>{% bi "NCTB মূল বই পড়ুন" "Read NCTB Board Book" %}
+                        </a>
+                    {% endif %}
+                    {% if can_manage_books %}
+                        <a href="{% url 'courses:manage_books' %}" class="btn btn-warning btn-lg px-4 fw-bold text-dark">
+                            <i class="bi bi-cloud-arrow-up-fill me-2"></i>{% bi "নতুন বই আপলোড / পরিচালনা" "Upload & Manage Books" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
+                    <div class="row g-3 text-center">
+                        <div class="col-6">
+                            <div class="fs-3 fw-bold text-warning">{{ total_books_count }}</div>
+                            <div class="small text-white-50">{% bi "তালিকাভুক্ত লেখকের বই" "Writers' Books" %}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-3 fw-bold text-info">{{ bn_ready_count }} / {{ en_ready_count }}</div>
+                            <div class="small text-white-50">{% bi "বাংলা / English PDF" "Bangla / English PDF" %}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-3 fw-bold text-success">{{ total_mcqs }}</div>
+                            <div class="small text-white-50">{% bi "মোট এমসিকিউ প্রশ্ন" "Total MCQs" %}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fs-3 fw-bold text-white">6</div>
+                            <div class="small text-white-50">{% bi "অধ্যায়ভিত্তিক কোর্স" "Chapter Courses" %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MULTI-WRITER BILINGUAL BOOK CATALOG -->
+<section id="multi-writer-books" class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-journals text-success me-2"></i>{% bi "সেরা লেখকদের HSC ICT বই (বাংলা ও ইংরেজি ভার্সন)" "Top Writers' HSC ICT Books (Bangla & English Versions)" %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% bi "পছন্দের লেখক ও ভার্সন (বাংলা / English Version) বেছে নিয়ে সরাসরি পড়ুন বা PDF ডাউনলোড করুন।" "Filter by language version or search by writer/publisher to read online or download PDFs." %}
+            </p>
+        </div>
+
+        {% if can_manage_books %}
+            <a href="{% url 'courses:manage_books' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>{% bi "বই যোগ / PDF আপলোড করুন" "Add Book / Upload PDF" %}
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- FILTER & SEARCH BAR -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-7 d-flex flex-wrap gap-2">
+                    <a href="{% url 'courses:book_library' %}?version=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#multi-writer-books"
+                       class="btn version-filter-pill {% if selected_version == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        <i class="bi bi-grid-fill me-1"></i>{% bi "সকল ভার্সন" "All Versions" %}
+                    </a>
+                    <a href="{% url 'courses:book_library' %}?version=bn{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#multi-writer-books"
+                       class="btn version-filter-pill {% if selected_version == 'bn' %}btn-success{% else %}btn-outline-success{% endif %}">
+                        <i class="bi bi-translate me-1"></i>{% bi "বাংলা ভার্সন" "Bangla Version" %}
+                    </a>
+                    <a href="{% url 'courses:book_library' %}?version=en{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#multi-writer-books"
+                       class="btn version-filter-pill {% if selected_version == 'en' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="bi bi-globe2 me-1"></i>{% bi "ইংরেজি ভার্সন (English)" "English Version" %}
+                    </a>
+                </div>
+                <div class="col-lg-5">
+                    <form method="GET" action="{% url 'courses:book_library' %}#multi-writer-books" class="d-flex gap-2">
+                        <input type="hidden" name="version" value="{{ selected_version }}">
+                        <input type="text"
+                               name="q"
+                               value="{{ search_query }}"
+                               class="form-control"
+                               placeholder="{% bi 'লেখক, বই বা প্রকাশনীর নাম খুঁজুন...' 'Search writer, book, or publisher...' %}">
+                        <button type="submit" class="btn btn-10ms px-3">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WRITER BOOK CARDS -->
+    <div class="row g-4">
+        {% for book in library_books %}
+        <div class="col-lg-6">
+            <div class="writer-book-card h-100 d-flex flex-column p-4">
+                <div class="d-flex gap-3 mb-3">
+                    <div class="book-cover-box">
+                        {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" alt="{% book_field book 'title' %}">
+                        {% else %}
+                            <i class="bi bi-book-fill fs-2 text-warning mb-1"></i>
+                            <span style="font-size:.66rem; line-height:1.15; font-weight:700;">HSC ICT</span>
+                            {% if book.edition %}
+                                <span style="font-size:.6rem; opacity:.85;">{{ book.edition }}</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                            {% if book.is_featured %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-star-fill me-1"></i>{% bi "সেরা নির্বাচন" "Top Pick" %}
+                                </span>
+                            {% endif %}
+                            {% if book.edition %}
+                                <span class="badge bg-light text-dark border">{{ book.edition }}</span>
+                            {% endif %}
+                            {% if book.has_bn_pdf and book.has_en_pdf %}
+                                <span class="badge bg-success-subtle text-success">{% bi "বাংলা ও English রেডি" "Bangla & English Ready" %}</span>
+                            {% elif book.has_bn_pdf %}
+                                <span class="badge bg-success-subtle text-success">{% bi "বাংলা PDF রেডি" "Bangla PDF Ready" %}</span>
+                            {% elif book.has_en_pdf %}
+                                <span class="badge bg-primary-subtle text-primary">{% bi "English PDF রেডি" "English PDF Ready" %}</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">{% bi "PDF আপলোডের অপেক্ষায়" "Awaiting PDF Upload" %}</span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="fw-bold mb-1 text-dark">{% book_field book "title" %}</h5>
+                        <div class="small fw-semibold text-primary mb-1">
+                            <i class="bi bi-pen-fill me-1"></i>{% book_field book "author" %}
+                        </div>
+                        {% if book.publisher_bn or book.publisher_en %}
+                            <div class="small text-muted mb-1">
+                                <i class="bi bi-building me-1"></i>{% book_field book "publisher" %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if book.description_bn or book.description_en %}
+                    <p class="small text-muted mb-3">{% book_field book "description" %}</p>
+                {% endif %}
+
+                <!-- BANGLA & ENGLISH VERSION ACTION ROWS (SHOW ONLY AVAILABLE PDFs) -->
+                <div class="mt-auto d-flex flex-column gap-2">
+                    {% if book.has_bn_pdf %}
+                    <div class="version-row d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small fw-bold text-dark">
+                            <span class="badge bg-success me-1">বাংলা</span>
+                            {% bi "বাংলা ভার্সন PDF" "Bangla Version PDF" %}
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'courses:read_library_book' book.pk 'bn' %}" class="btn btn-sm btn-10ms">
+                                <i class="bi bi-eye me-1"></i>{% bi "পড়ুন" "Read" %}
+                            </a>
+                            <a href="{{ book.pdf_file_bn.url }}" download class="btn btn-sm btn-outline-success" title="{% bi 'বাংলা PDF ডাউনলোড' 'Download Bangla PDF' %}">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if book.has_en_pdf %}
+                    <div class="version-row d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small fw-bold text-dark">
+                            <span class="badge bg-primary me-1">EN</span>
+                            {% bi "ইংরেজি ভার্সন PDF" "English Version PDF" %}
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'courses:read_library_book' book.pk 'en' %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye me-1"></i>{% bi "পড়ুন" "Read" %}
+                            </a>
+                            <a href="{{ book.pdf_file_en.url }}" download class="btn btn-sm btn-outline-primary" title="{% bi 'English PDF ডাউনলোড' 'Download English PDF' %}">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if can_manage_books %}
+                    <div class="text-end pt-1">
+                        <a href="{% url 'courses:edit_library_book' book.pk %}" class="small text-decoration-none text-muted">
+                            <i class="bi bi-pencil-square me-1"></i>{% bi "বই এডিট / আরেকটি ভার্সন আপলোড" "Edit / Upload Another Version" %}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <h5 class="mt-3 text-muted">{% bi "এই ফিল্টারে কোনো বই পাওয়া যায়নি।" "No books matched your filter." %}</h5>
+                <a href="{% url 'courses:book_library' %}#multi-writer-books" class="btn btn-outline-primary mt-2">
+                    {% bi "সব বই দেখুন" "Show All Books" %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- CHAPTER-WISE PDF & MCQ GRID -->
+<section class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-layers text-primary me-2"></i>{% bi "অধ্যায়ভিত্তিক পিডিএফ, ভিডিও ক্লাস ও ২০টি এমসিকিউ পরীক্ষা" "Chapter-Wise PDFs, Video Courses & 20-MCQ Exams" %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% bi "পছন্দের অধ্যায় বেছে নিয়ে সরাসরি পিডিএফ পড়ুন, ভিডিও ক্লাস দেখুন এবং ২০ নম্বরের এমসিকিউ পরীক্ষায় অংশ নিন।" "Choose any chapter to read its dedicated PDF, watch video classes, or test yourself with 20 MCQs." %}
+            </p>
+        </div>
+        <a href="{% url 'courses:course_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-grid me-1"></i>{% bi "সকল কোর্স দেখুন" "View All Courses" %}
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for ch in chapter_courses %}
+        <div class="col-lg-6">
+            <div class="card card-modern h-100 bg-white">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="chapter-pill-num">{{ ch.chapter_number|default:"#" }}</div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                {% if ch.is_free %}
+                                    <span class="badge bg-success-subtle text-success">{% bi "ফ্রি কোর্স" "Free Course" %}</span>
+                                {% else %}
+                                    <span class="badge bg-primary-subtle text-primary">৳ {{ ch.final_price|floatformat:0 }}</span>
+                                {% endif %}
+                                <span class="badge bg-warning-subtle text-dark">
+                                    <i class="bi bi-ui-checks me-1"></i>{{ ch.active_mcq_count }} {% bi "টি MCQ" "MCQs" %}
+                                </span>
+                                <span class="badge bg-light text-secondary border">
+                                    <i class="bi bi-play-btn me-1"></i>{{ ch.lesson_count }} {% bi "ক্লাস" "Lessons" %}
+                                </span>
+                                {% if ch.best_attempt %}
+                                    <span class="badge bg-info-subtle text-info-emphasis">
+                                        <i class="bi bi-trophy me-1"></i>{% bi "সেরা স্কোর:" "Best:" %} {{ ch.best_attempt.correct_count }}/{{ ch.best_attempt.total_questions }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <h5 class="fw-bold mb-1">
+                                <a href="{% url 'courses:course_detail' ch.slug %}" class="text-decoration-none text-dark">
+                                    {% course_title ch %}
+                                </a>
+                            </h5>
+                            <p class="text-muted small mb-0">{% course_desc ch %}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
+                        <a href="{% url 'courses:course_detail' ch.slug %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-play-circle me-1"></i>{% bi "কোর্স ও ভিডিও" "Course & Videos" %}
+                        </a>
+                        {% if ch.user_unlocked %}
+                            {% if ch.chapter_pdf %}
+                                <a href="{% url 'courses:course_pdf' ch.slug %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "অধ্যায়ের PDF পড়ুন" "Read Chapter PDF" %}
+                                </a>
+                                <a href="{{ ch.chapter_pdf.url }}" download class="btn btn-sm btn-outline-secondary" title="{% bi 'পিডিএফ ডাউনলোড' 'Download PDF' %}">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'courses:chapter_mcq_exam' ch.slug %}" class="btn btn-sm btn-10ms ms-auto">
+                                <i class="bi bi-patch-question me-1"></i>{% bi "২০ MCQ পরীক্ষা দিন" "Take 20-MCQ Exam" %}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'courses:checkout' ch.slug %}" class="btn btn-sm text-white fw-bold ms-auto" style="background:linear-gradient(90deg,#E2136E,#F6921E);">
+                                <i class="bi bi-lock-fill me-1"></i>{% bi "পেইড — বিকাশ/নগদে আনলক করুন" "Paid — Unlock via bKash/Nagad" %} (৳{{ ch.final_price|floatformat:0 }})
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            {% bi "এখনো কোনো অধ্যায় যোগ করা হয়নি।" "No chapters available yet." %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- EMBEDDED FULL NCTB BOARD BOOK PDF VIEWER -->
+<section id="full-book-reader" class="container pb-5">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-dark text-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>
+                    {% bi "সম্পূর্ণ একাদশ-দ্বাদশ শ্রেণির আইসিটি মূল বই (NCTB ২০২৬-২০২৭ — বাংলা ভার্সন)" "Complete HSC ICT Textbook PDF Viewer (NCTB 2026-2027 — Bangla Version)" %}
+                </h5>
+                <small class="text-white-50">
+                    {% bi "অধ্যায় ১ থেকে ৬ — সম্পূর্ণ ২৫২ পৃষ্ঠা" "Chapters 1 to 6 — Full 252 Pages" %}
+                </small>
+            </div>
+            {% if full_book_available %}
+            <div class="d-flex gap-2">
+                <a href="{{ full_book_url }}" target="_blank" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>{% bi "নতুন ট্যাবে খুলুন" "Open in New Tab" %}
+                </a>
+                <a href="{{ full_book_url }}" download class="btn btn-sm btn-10ms">
+                    <i class="bi bi-download me-1"></i>{% bi "ডাউনলোড PDF" "Download PDF" %}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-body p-2 p-md-3 bg-light">
+            {% if full_book_available %}
+                <iframe src="{{ full_book_url }}#view=FitH" class="pdf-viewer-frame" title="HSC ICT Full Textbook PDF"></iframe>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-file-earmark-x fs-1 text-muted"></i>
+                    <p class="mt-2 text-muted">{% bi "মূল বইয়ের পিডিএফ ফাইলটি এখনো আপলোড করা হয়নি।" "Full textbook PDF file is not available yet." %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

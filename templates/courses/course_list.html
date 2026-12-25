@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "সকল অধ্যায়ভিত্তিক কোর্স | লার্নিং প্ল্যাটফর্ম বিডি" "All Courses | Learning Platform BD" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card border-0 shadow-lg rounded-4 mb-4 text-white position-relative overflow-hidden" style="background:radial-gradient(circle at 84% 18%, rgba(16, 185, 129, .3), transparent 46%), linear-gradient(135deg,#020617 0%, #1e3a8a 55%, #065f46 100%);">
+        <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+        <div class="card-body text-center py-5 px-4 position-relative">
+            <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 px-3 py-2 rounded-pill mb-2">
+                <i class="bi bi-stars text-warning me-1"></i>{% bi "একাদশ-দ্বাদশ আইসিটি (২০২৬-২০২৭)" "HSC ICT (2026-2027)" %}
+            </span>
+            <h1 class="fw-bold mb-2">{% bi "সকল অধ্যায়ভিত্তিক কোর্সসমূহ" "Explore All Chapter Courses" %}</h1>
+            <p class="text-white-50 mb-4">
+                {% bi "ফ্রি ও পেইড কোর্স বেছে নিন — ইন-সাইট ইউটিউব ক্লাস, অধ্যায়ের পিডিএফ, ২০টি এমসিকিউ পরীক্ষা এবং কোর্স শেষে ভেরিফায়েড সনদ" "Choose Free or Paid courses — in-site YouTube videos, chapter PDFs, 20-MCQ exams, and verified completion certificates" %}
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="{% url 'courses:course_list' %}" class="btn btn-sm rounded-pill px-3 {% if not selected_price %}btn-10ms{% else %}btn-outline-light{% endif %}">
+                    {% bi "সকল কোর্স" "All Courses" %}
+                </a>
+                <a href="{% url 'courses:course_list' %}?price=Free" class="btn btn-sm rounded-pill px-3 {% if selected_price == 'Free' %}btn-10ms{% else %}btn-outline-light{% endif %}">
+                    <i class="bi bi-unlock-fill me-1"></i>{% bi "শুধু ফ্রি" "Free Only" %}
+                </a>
+                <a href="{% url 'courses:course_list' %}?price=Paid" class="btn btn-sm rounded-pill px-3 {% if selected_price == 'Paid' %}btn-10ms{% else %}btn-outline-light{% endif %}">
+                    <i class="bi bi-gem me-1"></i>{% bi "পেইড কোর্স" "Paid Courses" %}
+                </a>
+                <a href="{% url 'courses:book_library' %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "একাধিক লেখকের বই PDF" "Multi-Writer Book PDFs" %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="GET">
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <label class="form-label small fw-bold">{% bi "খুঁজুন" "Search" %}</label>
+                        <input type="text" name="search" value="{{ search|default:'' }}" class="form-control"
+                               placeholder="{% bi 'অধ্যায় / পাইথন / HTML / শিক্ষক...' 'Chapter / Python / HTML / Teacher...' %}">
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-bold">{% bi "ক্যাটাগরি" "Category" %}</label>
+                        <select name="category" class="form-select">
+                            <option value="">{% bi "সকল ক্যাটাগরি" "All Categories" %}</option>
+                            {% for value, label in categories %}
+                                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-bold">{% bi "মূল্য" "Price" %}</label>
+                        <select name="price" class="form-select">
+                            <option value="">{% bi "সব (ফ্রি ও পেইড)" "All (Free & Paid)" %}</option>
+                            <option value="Free" {% if selected_price == "Free" %}selected{% endif %}>{% bi "শুধু ফ্রি" "Free Only" %}</option>
+                            <option value="Paid" {% if selected_price == "Paid" %}selected{% endif %}>{% bi "শুধু পেইড" "Paid Only" %}</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-bold">{% bi "লেভেল" "Level" %}</label>
+                        <select name="level" class="form-select">
+                            <option value="">{% bi "সকল লেভেল" "All Levels" %}</option>
+                            {% for value, label in levels %}
+                                <option value="{{ value }}" {% if selected_level == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-bold">{% bi "সাজান" "Sort By" %}</label>
+                        <select name="sort" class="form-select">
+                            <option value="latest" {% if selected_sort == "latest" %}selected{% endif %}>{% bi "সর্বশেষ" "Latest" %}</option>
+                            <option value="popular" {% if selected_sort == "popular" %}selected{% endif %}>{% bi "জনপ্রিয়" "Most Popular" %}</option>
+                            <option value="rating" {% if selected_sort == "rating" %}selected{% endif %}>{% bi "সর্বোচ্চ রেটিং" "Highest Rating" %}</option>
+                            <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>{% bi "কম থেকে বেশি মূল্য" "Price Low → High" %}</option>
+                            <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>{% bi "বেশি থেকে কম মূল্য" "Price High → Low" %}</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex gap-2 justify-content-end">
+                        <button class="btn btn-10ms px-4" type="submit"><i class="bi bi-search me-1"></i>{% bi "ফিল্টার করুন" "Filter Courses" %}</button>
+                        <a href="{% url 'courses:course_list' %}" class="btn btn-outline-secondary">{% bi "রিসেট" "Reset" %}</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-muted mb-0">
+            {% bi "দেখানো হচ্ছে" "Showing" %} {{ start_index }}–{{ end_index }} / {{ total_courses }} {% bi "টি কোর্স" "Courses" %}
+        </h6>
+    </div>
+
+    <div class="row g-4">
+        {% for course in courses %}
+            <div class="col-xl-4 col-md-6">
+                <div class="card card-modern h-100 bg-white overflow-hidden">
+                    <div class="course-thumb-modern" style="height:195px; background:linear-gradient(135deg,#0f172a,#1e3a8a,#059669);">
+                        {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}" class="w-100 h-100" style="object-fit:cover;" alt="{% course_title course %}">
+                        {% elif course.preview_youtube_id %}
+                            <img src="https://img.youtube.com/vi/{{ course.preview_youtube_id }}/hqdefault.jpg" class="w-100 h-100" style="object-fit:cover; opacity:.85;" alt="{% course_title course %}">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white">
+                                <i class="bi bi-play-circle-fill display-4 opacity-75"></i>
+                                <small class="mt-1">{{ course.category }}</small>
+                            </div>
+                        {% endif %}
+                        <span class="badge position-absolute top-0 start-0 m-2 {% if course.is_free %}bg-success{% else %}bg-dark{% endif %} px-3 py-2">
+                            {% if course.is_free %}{% bi "ফ্রি" "FREE" %}{% else %}{% bi "পেইড" "PAID" %}{% endif %}
+                        </span>
+                        {% if course.chapter_number %}
+                            <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-3 py-2">
+                                {% bi "অধ্যায়" "Chapter" %} {{ course.chapter_number }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex flex-wrap gap-2 small text-muted mb-2">
+                            <span class="badge bg-primary bg-opacity-10 text-primary">{{ course.category }}</span>
+                            <span><i class="bi bi-play-btn text-danger me-1"></i>{{ course.lesson_count }} {% bi "ভিডিও" "Videos" %}</span>
+                            {% if course.mcq_count %}
+                                <span><i class="bi bi-ui-checks text-success me-1"></i>{{ course.mcq_count }} MCQ</span>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold">
+                            <a href="{% url 'courses:course_detail' course.slug %}" class="text-decoration-none text-dark">
+                                {% course_title course %}
+                            </a>
+                        </h5>
+                        <p class="small text-muted mb-3">{% course_desc course %}</p>
+                        <div class="d-flex align-items-center gap-2 small text-muted mb-2">
+                            {% if course.teacher.profile_picture %}
+                                <img src="{{ course.teacher.profile_picture.url }}" width="28" height="28" class="rounded-circle border border-success" style="object-fit:cover;" alt="{{ course.teacher.username }}">
+                            {% else %}
+                                <span>👨‍🏫</span>
+                            {% endif %}
+                            <strong>{{ course.teacher.get_full_name|default:course.teacher.username }}</strong>
+                        </div>
+                        <div class="small text-muted mb-3">
+                            ⭐ {{ course.rating }} ({{ course.total_reviews }}) &nbsp;·&nbsp; 👨‍🎓 {{ course.total_students }} &nbsp;·&nbsp; ⏱ {{ course.duration }}
+                        </div>
+
+                        <div class="d-flex gap-2 mb-3">
+                            {% if course.is_free %}
+                                {% if course.chapter_pdf %}
+                                    <a href="{% url 'courses:course_pdf' course.slug %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "ফ্রি PDF" "Free PDF" %}
+                                    </a>
+                                {% endif %}
+                                {% if course.mcq_count %}
+                                    <a href="{% url 'courses:chapter_mcq_exam' course.slug %}" class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="bi bi-ui-checks me-1"></i>{% bi "২০ MCQ" "20 MCQs" %}
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'courses:checkout' course.slug %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                    <i class="bi bi-lock-fill me-1"></i>{% bi "পেইড — ভর্তি হয়ে আনলক করুন" "Paid — Enroll to Unlock" %}
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if course.is_free %}
+                                    <span class="fs-5 fw-bold text-success">{% bi "ফ্রি" "FREE" %}</span>
+                                {% elif course.discount_price %}
+                                    <span class="fs-5 fw-bold text-success">৳ {{ course.discount_price|floatformat:0 }}</span>
+                                    <small class="text-decoration-line-through text-muted ms-1">৳ {{ course.price|floatformat:0 }}</small>
+                                {% else %}
+                                    <span class="fs-5 fw-bold text-success">৳ {{ course.price|floatformat:0 }}</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-10ms btn-sm px-3">
+                                {% bi "বিস্তারিত →" "View Details →" %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning text-center py-5">
+                    <h5>😔 {% bi "কোনো কোর্স পাওয়া যায়নি" "No Courses Found" %}</h5>
+                    <p class="mb-0">{% bi "অন্য কীওয়ার্ড দিয়ে খুঁজুন অথবা ফিল্টার রিসেট করুন।" "Try another keyword or reset the filters." %}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&category={{ selected_category }}&level={{ selected_level }}&price={{ selected_price }}&sort={{ selected_sort }}">← {% bi "পূর্ববর্তী" "Previous" %}</a>
+                </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}&search={{ search }}&category={{ selected_category }}&level={{ selected_level }}&price={{ selected_price }}&sort={{ selected_sort }}">{{ num }}</a>
+                </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&category={{ selected_category }}&level={{ selected_level }}&price={{ selected_price }}&sort={{ selected_sort }}">{% bi "পরবর্তী" "Next" %} →</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

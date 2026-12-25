@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "লার্নিং প্ল্যাটফর্ম বিডি — একাদশ-দ্বাদশ আইসিটি (২০২৬-২০২৭) অনলাইন শিক্ষা" "Learning Platform BD — HSC ICT (2026-2027) Online Learning" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-modern {
+    background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, .26), transparent 45%),
+                radial-gradient(circle at 15% 80%, rgba(37, 99, 235, .3), transparent 45%),
+                linear-gradient(135deg, #020617 0%, #0f172a 55%, #064e3b 100%);
+    color: #fff;
+    padding: 60px 0 58px;
+    position: relative;
+    overflow: hidden;
+}
+.hero-glass-card {
+    background: rgba(255, 255, 255, .08);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 22px;
+}
+
+/* 3-SECOND RIGHT-TO-LEFT AUTO-SLIDING CAROUSEL */
+.rtl-carousel-wrapper {
+    position: relative;
+    overflow: hidden;
+    padding: 8px 0 18px;
+}
+.rtl-carousel-track {
+    display: flex;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+.rtl-carousel-slide {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+@media (max-width: 991.98px) {
+    .rtl-carousel-slide {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+@media (max-width: 767.98px) {
+    .rtl-carousel-slide {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 0 6px;
+    }
+}
+.carousel-nav-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+    transition: all .2s ease;
+}
+.carousel-nav-btn:hover {
+    background: #10b981;
+    color: #fff;
+    border-color: #10b981;
+}
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+.carousel-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+.carousel-dot.active {
+    width: 28px;
+    background: #10b981;
+}
+
+.course-cover-box {
+    position: relative;
+    height: 195px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+}
+.course-cover-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+.card-modern:hover .course-cover-box img {
+    transform: scale(1.06);
+}
+.teacher-mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #10b981;
+}
+.instructor-card-avatar {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #10b981;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, .22);
+}
+.feature-pill-card {
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    padding: 24px;
+    height: 100%;
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+.feature-pill-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, .08);
+}
+.book-cta-banner {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 55%, #065f46 100%);
+    border-radius: 24px;
+    color: #fff;
+}
+.payment-strip {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 18px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- MODERN 2026 EDTECH HERO -->
+<section class="hero-modern">
+    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill bg-white bg-opacity-10 border border-white border-opacity-25 small fw-semibold mb-3">
+                    <span class="badge bg-success rounded-pill">{% bi "নতুন ২০২৬-২০২৭" "NEW 2026-2027" %}</span>
+                    <span>{% bi "একাদশ-দ্বাদশ শ্রেণির সম্পূর্ণ NCTB আইসিটি সিলেবাস" "Complete NCTB HSC (Class 11–12) ICT Curriculum" %}</span>
+                </div>
+
+                <h1 class="display-5 fw-bold mb-3 lh-sm">
+                    {% bi "একাদশ-দ্বাদশ আইসিটি শিখুন" "Master HSC ICT" %}
+                    <span class="text-gradient-brand">{% bi "১১৫+ ভিডিও, PDF ও ১২০ MCQ" "with 115+ Videos, PDFs & 120 MCQs" %}</span>
+                    {% bi "দিয়ে" "on Any Device" %}
+                </h1>
+
+                <p class="lead text-white-50 mb-4 fs-6 fs-md-5">
+                    {% bi "প্রতিটি অধ্যায়ে ১৮-২২টি ইউনিক ভিডিও ক্লাস, অধ্যায়ভিত্তিক মূল বইয়ের পিডিএফ, ২০টি এমসিকিউ মডেল টেস্টে তাৎক্ষণিক ফলাফল, বিকাশ (01746-974946) ও নগদ (01939-931139) পেমেন্ট, শিক্ষক মূল্যায়ণ এবং ভেরিফায়েড সনদ!" "18–22 unique video lectures per chapter, official textbook PDFs, 20-MCQ auto-graded exams, bKash & Nagad checkout, teacher evaluations, and verifiable PDF certificates." %}
+                </p>
+
+                <!-- Search Form -->
+                <form action="{% url 'courses:course_list' %}" method="GET" class="mb-4">
+                    <div class="input-group input-group-lg shadow-lg rounded-3 overflow-hidden">
+                        <input type="text" name="search" class="form-control border-0 px-3 px-md-4"
+                               placeholder="{% bi 'অধ্যায়, পাইথন, HTML, ডেটাবেজ বা শিক্ষক খুঁজুন...' 'Search chapter, Python, HTML, DBMS, or teacher...' %}">
+                        <button class="btn btn-10ms px-3 px-md-4" type="submit">
+                            <i class="bi bi-search me-1"></i>{% bi "খুঁজুন" "Search" %}
+                        </button>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap gap-2 gap-md-3">
+                    <a href="#famous-carousel" class="btn btn-10ms btn-lg px-4">
+                        <i class="bi bi-collection-play me-2"></i>{% bi "জনপ্রিয় কোর্সসমূহ" "Popular Courses" %}
+                    </a>
+                    <a href="{% url 'courses:book_library' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-file-earmark-pdf text-warning me-2"></i>{% bi "সম্পূর্ণ আইসিটি বই PDF" "Full ICT Book PDF" %}
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-glass-card p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="fw-bold text-white"><i class="bi bi-stars text-warning me-1"></i>{% bi "প্ল্যাটফর্মের বিশেষত্ব" "Platform Highlights" %}</span>
+                        <span class="badge bg-success-subtle text-success rounded-pill">{% bi "বাংলা + EN" "BN + EN" %}</span>
+                    </div>
+                    <div class="row g-3 text-center mb-3">
+                        <div class="col-6">
+                            <div class="bg-white bg-opacity-10 rounded-4 p-3">
+                                <div class="fs-3 fw-bold text-success">{{ total_courses }}</div>
+                                <div class="small text-white-50">{% bi "অধ্যায়ভিত্তিক কোর্স" "Chapter Courses" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white bg-opacity-10 rounded-4 p-3">
+                                <div class="fs-3 fw-bold text-warning">{{ total_mcqs|default:120 }}</div>
+                                <div class="small text-white-50">{% bi "এমসিকিউ প্রশ্ন" "Auto-Graded MCQs" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white bg-opacity-10 rounded-4 p-3">
+                                <div class="fs-3 fw-bold text-info">{{ total_students }}</div>
+                                <div class="small text-white-50">{% bi "নিবন্ধিত শিক্ষার্থী" "Registered Students" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white bg-opacity-10 rounded-4 p-3">
+                                <div class="fs-3 fw-bold text-white">{{ total_teachers }}</div>
+                                <div class="small text-white-50">{% bi "অভিজ্ঞ শিক্ষক" "Expert Teachers" %}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-dark bg-opacity-50 rounded-3 p-3 small text-center">
+                        <div class="text-white-50 mb-1">{% bi "পেইড কোর্স পেমেন্ট (পার্সোনাল Send Money)" "Paid Course Payment (Personal Send Money)" %}</div>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <span class="badge px-2 py-2" style="background:#E2136E;">bKash: 01746-974946</span>
+                            <span class="badge px-2 py-2" style="background:#F6921E;">Nagad: 01939-931139</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 🔥 FAMOUS COURSES AUTO-SLIDING CAROUSEL (RIGHT-TO-LEFT EVERY 3 SECONDS) -->
+{% if chapter_courses %}
+<section id="famous-carousel" class="container py-5 reveal-on-scroll">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill mb-2">
+                <i class="bi bi-fire me-1"></i>{% bi "সবচেয়ে জনপ্রিয় কোর্সসমূহ · ৩ সেকেন্ড পরপর স্লাইড" "Trending Famous Courses · Auto-Sliding Every 3s" %}
+            </span>
+            <h2 class="fw-bold mb-1">
+                {% bi "একাদশ-দ্বাদশ আইসিটি — সেরা ৬টি অধ্যায়ভিত্তিক কোর্স" "HSC ICT — Top 6 Featured Chapter Courses" %}
+            </h2>
+            <p class="text-muted mb-0 small">
+                {% bi "ফ্রি কোর্স সবাই বিনামূল্যে দেখতে ও পরীক্ষা দিতে পারবে · পেইড কোর্স বিকাশ/নগদে ভর্তি হয়ে আনলক করুন" "Free courses are open to all · Paid courses unlock videos, PDF & 20-MCQ exam after bKash/Nagad payment" %}
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="carousel-nav-btn" id="carouselPrev" aria-label="Previous">
+                <i class="bi bi-chevron-left fs-5"></i>
+            </button>
+            <button type="button" class="carousel-nav-btn" id="carouselNext" aria-label="Next">
+                <i class="bi bi-chevron-right fs-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="rtl-carousel-wrapper" id="famousCarouselWrapper">
+        <div class="rtl-carousel-track" id="famousCarouselTrack">
+            {% for ch in chapter_courses %}
+            <div class="rtl-carousel-slide">
+                <div class="card card-modern h-100 bg-white overflow-hidden">
+                    <div class="course-cover-box">
+                        {% if ch.thumbnail %}
+                            <img src="{{ ch.thumbnail.url }}" alt="{% course_title ch %}">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-white">
+                                <i class="bi bi-play-circle-fill display-3 opacity-75"></i>
+                            </div>
+                        {% endif %}
+                        <span class="badge position-absolute top-0 start-0 m-2 px-3 py-2 {% if ch.is_free %}bg-success{% else %}bg-danger{% endif %} shadow-sm">
+                            {% if ch.is_free %}
+                                <i class="bi bi-unlock-fill me-1"></i>{% bi "ফ্রি কোর্স" "FREE" %}
+                            {% else %}
+                                <i class="bi bi-lock-fill me-1"></i>{% bi "পেইড" "PAID" %} · ৳{{ ch.final_price|floatformat:0 }}
+                            {% endif %}
+                        </span>
+                        <span class="badge bg-dark bg-opacity-75 text-warning position-absolute top-0 end-0 m-2 px-2 py-2">
+                            {% bi "অধ্যায়" "Ch." %} {{ ch.chapter_number }}
+                        </span>
+                        <span class="badge bg-dark bg-opacity-75 text-white position-absolute bottom-0 end-0 m-2">
+                            <i class="bi bi-play-btn-fill text-danger me-1"></i>{{ ch.lesson_count }} {% bi "ভিডিও" "Videos" %}
+                        </span>
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'courses:course_detail' ch.slug %}" class="text-decoration-none text-dark">
+                                {% course_title ch %}
+                            </a>
+                        </h5>
+                        <p class="small text-muted mb-3 flex-grow-1">{% course_desc ch %}</p>
+
+                        <!-- Teacher Row with Unique AI Portrait -->
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            {% if ch.teacher.profile_picture %}
+                                <img src="{{ ch.teacher.profile_picture.url }}" class="teacher-mini-avatar" alt="{{ ch.teacher.username }}">
+                            {% else %}
+                                <span class="teacher-mini-avatar bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold">
+                                    {{ ch.teacher.username|slice:":1"|upper }}
+                                </span>
+                            {% endif %}
+                            <div class="small">
+                                <div class="fw-bold text-dark lh-1">{{ ch.teacher.get_full_name|default:ch.teacher.username }}</div>
+                                <span class="text-muted">⭐ {{ ch.rating }} · {{ ch.active_mcq_count }} MCQ · PDF</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-auto">
+                            {% if ch.is_free %}
+                                <a href="{% url 'courses:course_detail' ch.slug %}" class="btn btn-10ms btn-sm">
+                                    <i class="bi bi-play-circle me-1"></i>{% bi "ফ্রি ক্লাস, PDF ও MCQ দেখুন" "Open Free Course, PDF & MCQ" %}
+                                </a>
+                            {% else %}
+                                <a href="{% url 'courses:course_detail' ch.slug %}" class="btn btn-sm text-white fw-bold" style="background:linear-gradient(90deg,#E2136E,#F6921E);">
+                                    <i class="bi bi-lock-fill me-1"></i>{% bi "বিকাশ / নগদ দিয়ে ভর্তি হন" "Enroll via bKash / Nagad" %} (৳{{ ch.final_price|floatformat:0 }})
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="carousel-dots" id="carouselDots"></div>
+</section>
+{% endif %}
+
+<!-- ALL 6 CHAPTERS FULL ROADMAP GRID -->
+<section id="hsc-chapters" class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-grid-1x2-fill text-primary me-2"></i>{% bi "সম্পূর্ণ ৬টি অধ্যায় — ভিডিও, পিডিএফ ও ২০টি এমসিকিউ" "All 6 Chapters — Complete Curriculum" %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% bi "অধ্যায় ১, ৩ ও ৬ সম্পূর্ণ ফ্রি · অধ্যায় ২, ৪ ও ৫ প্রিমিয়াম পেইড কোর্স (বিকাশ/নগদ)" "Chapters 1, 3 & 6 are 100% Free · Chapters 2, 4 & 5 are Premium Paid Courses" %}
+            </p>
+        </div>
+        <a href="{% url 'courses:course_list' %}" class="btn btn-outline-primary">
+            {% bi "ফিল্টার ও সার্চ করুন" "Filter & Search Courses" %} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for ch in chapter_courses %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card card-modern h-100 bg-white overflow-hidden">
+                <div class="course-cover-box" style="height:165px;">
+                    {% if ch.thumbnail %}
+                        <img src="{{ ch.thumbnail.url }}" alt="{% course_title ch %}">
+                    {% endif %}
+                    <span class="badge position-absolute top-0 start-0 m-2 px-3 py-2 {% if ch.is_free %}bg-success{% else %}bg-dark{% endif %}">
+                        {% if ch.is_free %}{% bi "ফ্রি কোর্স" "FREE" %}{% else %}🔒 {% bi "পেইড" "PAID" %} · ৳{{ ch.final_price|floatformat:0 }}{% endif %}
+                    </span>
+                    <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-2 py-1 fw-bold">
+                        {% bi "অধ্যায়" "Ch." %} {{ ch.chapter_number }}
+                    </span>
+                </div>
+                <div class="card-body p-4 d-flex flex-column">
+                    <h5 class="fw-bold mb-2">
+                        <a href="{% url 'courses:course_detail' ch.slug %}" class="text-decoration-none text-dark">
+                            {% course_title ch %}
+                        </a>
+                    </h5>
+                    <p class="text-muted small mb-3 flex-grow-1">{% course_desc ch %}</p>
+
+                    <div class="d-flex flex-wrap gap-2 small mb-3">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-play-circle-fill text-danger me-1"></i>{{ ch.lesson_count }} {% bi "ভিডিও" "Videos" %}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>{% bi "অধ্যায় PDF" "Chapter PDF" %}</span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-ui-checks text-success me-1"></i>{{ ch.active_mcq_count }} MCQ</span>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-auto">
+                        <a href="{% url 'courses:course_detail' ch.slug %}" class="btn btn-10ms btn-sm">
+                            <i class="bi bi-play-fill me-1"></i>{% bi "কোর্স বিস্তারিত" "View Course" %}
+                        </a>
+                        <div class="d-flex gap-2">
+                            {% if ch.is_free %}
+                                <a href="{% url 'courses:course_pdf' ch.slug %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>{% bi "ফ্রি PDF" "Free PDF" %}
+                                </a>
+                                <a href="{% url 'courses:chapter_mcq_exam' ch.slug %}" class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="bi bi-patch-question me-1"></i>{% bi "২০ MCQ" "20 MCQs" %}
+                                </a>
+                            {% else %}
+                                <a href="{% url 'courses:checkout' ch.slug %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                    <i class="bi bi-lock-fill me-1"></i>{% bi "পেমেন্ট করে আনলক করুন" "Pay to Unlock PDF & MCQ" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- EXPERT AI & ICT COURSE TEACHERS SHOWCASE -->
+{% if top_teachers %}
+<section class="container pb-5">
+    <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">
+            <i class="bi bi-person-workspace me-1"></i>{% bi "আমাদের অভিজ্ঞ কোর্স শিক্ষকবৃন্দ" "Meet Our Expert AI & ICT Instructors" %}
+        </span>
+        <h2 class="fw-bold">{% bi "প্রতিটি অধ্যায়ে দক্ষ ও অভিজ্ঞ মেন্টর" "Dedicated Specialists for Every Chapter" %}</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+        {% for t in top_teachers %}
+        <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="card card-modern h-100 bg-white text-center p-3">
+                <div class="mb-3">
+                    {% if t.profile_picture %}
+                        <img src="{{ t.profile_picture.url }}" class="instructor-card-avatar" alt="{{ t.username }}">
+                    {% else %}
+                        <div class="instructor-card-avatar bg-success bg-opacity-10 text-success fw-bold fs-2 d-inline-flex align-items-center justify-content-center">
+                            {{ t.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <h6 class="fw-bold mb-1">{{ t.get_full_name|default:t.username }}</h6>
+                <div class="small text-muted mb-2">{% bi "আইসিটি ও এআই মেন্টর" "ICT & AI Instructor" %}</div>
+                <div class="mt-auto">
+                    <span class="badge bg-warning-subtle text-dark">⭐ {{ t.avg_rating|default:"5.0"|floatformat:1 }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ t.course_count }} {% bi "কোর্স" "Course" %}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- FULL HSC ICT BOOK PDF BANNER -->
+<section class="container pb-5">
+    <div class="book-cta-banner p-4 p-lg-5 shadow-lg">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2">
+                    <i class="bi bi-book me-1"></i>{% bi "সম্পূর্ণ মূল পাঠ্যবই (২৫২ পৃষ্ঠা)" "Complete Official Textbook (252 Pages)" %}
+                </span>
+                <h2 class="fw-bold mb-2">
+                    {% bi "একাদশ-দ্বাদশ শ্রেণির তথ্য ও যোগাযোগ প্রযুক্তি — সম্পূর্ণ বইয়ের PDF" "HSC Class 11–12 ICT — Complete Textbook PDF Library" %}
+                </h2>
+                <p class="text-white-50 mb-0">
+                    {% bi "মোবাইল, ট্যাব, ল্যাপটপ বা কম্পিউটার থেকে সরাসরি পুরো বইটি পড়ুন অথবা ডাউনলোড করে রাখুন।" "Read or download the full 252-page 2026-2027 NCTB textbook from any phone, tablet, laptop, or PC." %}
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{% url 'courses:book_library' %}" class="btn btn-10ms btn-lg px-4">
+                        <i class="bi bi-eye me-2"></i>{% bi "বই ও PDF লাইব্রেরি" "Open Book Library" %}
+                    </a>
+                    {% if full_book_available %}
+                        <a href="{{ full_book_url }}" download class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-download me-1"></i>{% bi "ডাউনলোড" "Download" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BKASH & NAGAD PAYMENT TRUST STRIP -->
+<section class="container pb-5">
+    <div class="payment-strip p-4 shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-6">
+                <h5 class="fw-bold mb-1">
+                    <i class="bi bi-shield-lock-fill text-success me-2"></i>{% bi "নিরাপদ পেমেন্ট ও তাৎক্ষণিক কোর্স অ্যাক্সেস" "Secure Mobile Wallet Checkout" %}
+                </h5>
+                <p class="small text-muted mb-0">
+                    {% bi "পেইড কোর্সে ভর্তি হতে নিচের পার্সোনাল বিকাশ বা নগদ নম্বরে Send Money করে TrxID জমা দিন। অ্যাডমিন অনুমোদন করলেই সকল ভিডিও, অধ্যায়ের PDF ও ২০টি MCQ আনলক হবে।" "Send Money to our personal bKash or Nagad number and submit your TrxID. Admin approval unlocks all paid videos, PDFs, and 20-MCQ exams." %}
+                </p>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="p-3 rounded-3 text-white text-center" style="background:#E2136E;">
+                    <div class="small opacity-75">{% bi "বিকাশ (পার্সোনাল)" "bKash (Personal)" %}</div>
+                    <div class="fs-5 fw-bold">01746-974946</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <div class="p-3 rounded-3 text-white text-center" style="background:#F6921E;">
+                    <div class="small opacity-75">{% bi "নগদ (পার্সোনাল)" "Nagad (Personal)" %}</div>
+                    <div class="fs-5 fw-bold">01939-931139</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- RECENT TEACHER EVALUATIONS -->
+{% if recent_reviews %}
+<section class="container pb-5">
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-star-fill text-warning me-2"></i>{% bi "শিক্ষার্থীদের মতামত ও শিক্ষক মূল্যায়ণ" "Student Feedback & Teacher Evaluations" %}
+    </h3>
+    <div class="row g-4">
+        {% for rev in recent_reviews %}
+        <div class="col-md-4">
+            <div class="card card-modern h-100 bg-white p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>{{ rev.student.get_full_name|default:rev.student.username }}</strong>
+                    <span class="badge bg-warning text-dark">⭐ {{ rev.teacher_rating }}/5</span>
+                </div>
+                <div class="small text-primary mb-2">{% course_title rev.course %}</div>
+                <p class="small text-muted mb-0">{{ rev.comment|default:"অসাধারণ ক্লাস!"|truncatechars:140 }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const track = document.getElementById("famousCarouselTrack");
+    const wrapper = document.getElementById("famousCarouselWrapper");
+    const dotsContainer = document.getElementById("carouselDots");
+    const prevBtn = document.getElementById("carouselPrev");
+    const nextBtn = document.getElementById("carouselNext");
+    if (!track) return;
+
+    const slides = Array.from(track.children);
+    const totalSlides = slides.length;
+    if (totalSlides <= 1) return;
+
+    let currentIndex = 0;
+    let timer = null;
+
+    function visibleCount() {
+        if (window.innerWidth < 768) return 1;
+        if (window.innerWidth < 992) return 2;
+        return 3;
+    }
+
+    function maxIndex() {
+        return Math.max(0, totalSlides - visibleCount());
+    }
+
+    function buildDots() {
+        if (!dotsContainer) return;
+        dotsContainer.innerHTML = "";
+        const count = maxIndex() + 1;
+        for (let i = 0; i < count; i++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "carousel-dot" + (i === currentIndex ? " active" : "");
+            btn.setAttribute("aria-label", "Slide " + (i + 1));
+            btn.addEventListener("click", () => {
+                goTo(i);
+                restartTimer();
+            });
+            dotsContainer.appendChild(btn);
+        }
+    }
+
+    function updatePosition() {
+        const vis = visibleCount();
+        const maxIdx = maxIndex();
+        if (currentIndex > maxIdx) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = maxIdx;
+        // Negative translateX slides cards smoothly from RIGHT to LEFT!
+        const shiftPercent = (100 / vis) * currentIndex;
+        track.style.transform = "translateX(-" + shiftPercent + "%)";
+
+        if (dotsContainer) {
+            Array.from(dotsContainer.children).forEach((dot, idx) => {
+                dot.classList.toggle("active", idx === currentIndex);
+            });
+        }
+    }
+
+    function goTo(idx) {
+        const maxIdx = maxIndex();
+        currentIndex = idx > maxIdx ? 0 : (idx < 0 ? maxIdx : idx);
+        updatePosition();
+    }
+
+    function slideRightToLeft() {
+        const maxIdx = maxIndex();
+        currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+        updatePosition();
+    }
+
+    function startTimer() {
+        stopTimer();
+        timer = setInterval(slideRightToLeft, 3000); // Smoothly slides right-to-left every 3 seconds
+    }
+
+    function stopTimer() {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    function restartTimer() {
+        stopTimer();
+        startTimer();
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => { goTo(currentIndex - 1); restartTimer(); });
+    if (nextBtn) nextBtn.addEventListener("click", () => { slideRightToLeft(); restartTimer(); });
+
+    if (wrapper) {
+        wrapper.addEventListener("mouseenter", stopTimer);
+        wrapper.addEventListener("mouseleave", startTimer);
+        wrapper.addEventListener("touchstart", stopTimer, { passive: true });
+        wrapper.addEventListener("touchend", startTimer, { passive: true });
+    }
+
+    window.addEventListener("resize", () => {
+        buildDots();
+        updatePosition();
+    });
+
+    buildDots();
+    updatePosition();
+    startTimer();
+})();
+</script>
+{% endblock %}

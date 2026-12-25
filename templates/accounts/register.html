@@ -1,0 +1,1217 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Register | Learning Platform BD
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================================================
+     SMART BACK BUTTON
+========================================================= -->
+
+{% include 'includes/back_button.html' %}
+
+
+<!-- =========================================================
+     REGISTRATION PAGE
+========================================================= -->
+
+<div class="register-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-xl-7 col-lg-8 col-md-10 col-sm-12">
+
+                <!-- =================================================
+                     REGISTER CARD
+                ================================================= -->
+
+                <div class="card register-card shadow-lg border-0">
+
+                    <!-- =================================================
+                         CARD HEADER
+                    ================================================= -->
+
+                    <div class="register-header text-white text-center">
+
+                        <div class="register-icon">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+
+                        <h2>Create Your Account</h2>
+
+                        <p>
+                            Join Learning Platform BD and start your
+                            learning journey.
+                        </p>
+
+                    </div>
+
+                    <!-- =================================================
+                         CARD BODY
+                    ================================================= -->
+
+                    <div class="card-body register-body">
+
+                        <form
+                            id="registerForm"
+                            method="POST"
+                            enctype="multipart/form-data"
+                            novalidate
+                        >
+
+                            {% csrf_token %}
+
+                            <!-- =================================================
+                                 FORM ERRORS
+                            ================================================= -->
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger form-error-box">
+                                    <div class="fw-bold mb-2">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                        Registration Error
+                                    </div>
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <!-- =================================================
+                                 PROFILE PICTURE
+                            ================================================= -->
+
+                            {% if form.profile_picture %}
+
+                                <div class="profile-upload-section">
+
+                                    <div class="profile-preview-wrapper">
+                                        <div
+                                            id="profilePreview"
+                                            class="profile-preview"
+                                        >
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="profile-upload-content">
+
+                                        <h5>Profile Picture</h5>
+
+                                        <p>
+                                            Upload a profile picture
+                                            to personalize your account.
+                                        </p>
+
+                                        <label
+                                            for="{{ form.profile_picture.id_for_label }}"
+                                            class="profile-upload-btn"
+                                        >
+                                            <i class="bi bi-cloud-arrow-up-fill"></i>
+                                            Choose Profile Picture
+                                        </label>
+
+                                        <div class="d-none">
+                                            {{ form.profile_picture }}
+                                        </div>
+
+                                        <small id="fileName">
+                                            JPG, JPEG or PNG image recommended
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                {% if form.profile_picture.errors %}
+                                    <div class="field-error mb-3">
+                                        {{ form.profile_picture.errors }}
+                                    </div>
+                                {% endif %}
+
+                            {% endif %}
+
+                            <!-- =================================================
+                                 USERNAME
+                            ================================================= -->
+
+                            <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+
+                                <label for="{{ form.username.id_for_label }}">
+                                    <i class="bi bi-person-fill"></i>
+                                    Username <span class="req-star">*</span>
+                                </label>
+
+                                {{ form.username }}
+
+                                {% if form.username.help_text %}
+                                    <div class="field-help">
+                                        {{ form.username.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                <div id="usernameFeedback" class="live-feedback" aria-live="polite"></div>
+
+                                {% if form.username.errors %}
+                                    <div class="field-error">
+                                        {{ form.username.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- =================================================
+                                 EMAIL
+                            ================================================= -->
+
+                            <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+
+                                <label for="{{ form.email.id_for_label }}">
+                                    <i class="bi bi-envelope-fill"></i>
+                                    Email Address <span class="req-star">*</span>
+                                </label>
+
+                                {{ form.email }}
+
+                                <div id="emailFeedback" class="live-feedback" aria-live="polite"></div>
+
+                                {% if form.email.errors %}
+                                    <div class="field-error">
+                                        {{ form.email.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- =================================================
+                                 PHONE NUMBER
+                            ================================================= -->
+
+                            <div class="form-group {% if form.phone_number.errors %}has-error{% endif %}">
+
+                                <label for="{{ form.phone_number.id_for_label }}">
+                                    <i class="bi bi-telephone-fill"></i>
+                                    Phone Number <span class="req-star">*</span>
+                                </label>
+
+                                {{ form.phone_number }}
+
+                                <div class="field-help">
+                                    Valid 11-digit Bangladeshi mobile number (e.g. 01712345678 or +8801712345678).
+                                </div>
+
+                                <div id="phoneFeedback" class="live-feedback" aria-live="polite"></div>
+
+                                {% if form.phone_number.errors %}
+                                    <div class="field-error">
+                                        {{ form.phone_number.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- =================================================
+                                 ROLE INFO
+                            ================================================= -->
+
+                            <div class="form-group">
+                                <div class="role-notice">
+                                    <i class="bi bi-people-fill"></i>
+                                    <span>
+                                        You are joining as a <strong>Student</strong>.
+                                        Teacher accounts are created by the administration.
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- =================================================
+                                 PASSWORD
+                            ================================================= -->
+
+                            <div class="form-group {% if form.password1.errors %}has-error{% endif %}">
+
+                                <label for="{{ form.password1.id_for_label }}">
+                                    <i class="bi bi-lock-fill"></i>
+                                    Password <span class="req-star">*</span>
+                                </label>
+
+                                <div class="password-input-wrap">
+                                    {{ form.password1 }}
+                                    <button
+                                        type="button"
+                                        class="password-toggle-btn"
+                                        data-target="{{ form.password1.id_for_label }}"
+                                        aria-label="Show or hide password"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Live Password Strength Bar -->
+                                <div class="strength-meter-wrap" id="strengthMeterWrap">
+                                    <div class="strength-bar-track">
+                                        <div class="strength-bar-fill" id="strengthBarFill"></div>
+                                    </div>
+                                    <span class="strength-label" id="strengthLabel"></span>
+                                </div>
+
+                                <!-- Live Password Rules Checklist -->
+                                <div class="password-help" id="passwordChecklist">
+                                    <div class="password-help-title">
+                                        <i class="bi bi-shield-check"></i>
+                                        Password Requirements
+                                    </div>
+                                    <ul class="pw-rule-list">
+                                        <li id="rule-similar" class="pw-rule">
+                                            <i class="bi bi-circle rule-icon"></i>
+                                            <span>Your password can’t be too similar to your other personal information (username, email, phone).</span>
+                                        </li>
+                                        <li id="rule-length" class="pw-rule">
+                                            <i class="bi bi-circle rule-icon"></i>
+                                            <span>Your password must contain at least 8 characters (no leading/trailing spaces).</span>
+                                        </li>
+                                        <li id="rule-common" class="pw-rule">
+                                            <i class="bi bi-circle rule-icon"></i>
+                                            <span>Your password can’t be a commonly used password.</span>
+                                        </li>
+                                        <li id="rule-numeric" class="pw-rule">
+                                            <i class="bi bi-circle rule-icon"></i>
+                                            <span>Your password can’t be entirely numeric.</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div id="password1Feedback" class="live-feedback" aria-live="polite"></div>
+
+                                {% if form.password1.errors %}
+                                    <div class="field-error">
+                                        {{ form.password1.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- =================================================
+                                 PASSWORD CONFIRMATION
+                            ================================================= -->
+
+                            <div class="form-group {% if form.password2.errors %}has-error{% endif %}">
+
+                                <label for="{{ form.password2.id_for_label }}">
+                                    <i class="bi bi-shield-lock-fill"></i>
+                                    Confirm Password <span class="req-star">*</span>
+                                </label>
+
+                                <div class="password-input-wrap">
+                                    {{ form.password2 }}
+                                    <button
+                                        type="button"
+                                        class="password-toggle-btn"
+                                        data-target="{{ form.password2.id_for_label }}"
+                                        aria-label="Show or hide confirm password"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+
+                                <div id="passwordMatchFeedback" class="live-feedback" aria-live="polite"></div>
+
+                                {% if form.password2.errors %}
+                                    <div class="field-error">
+                                        {{ form.password2.errors }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- =================================================
+                                 CREATE ACCOUNT BUTTON
+                            ================================================= -->
+
+                            <button
+                                type="submit"
+                                class="register-btn"
+                                id="registerSubmitBtn"
+                            >
+                                <i class="bi bi-person-plus-fill"></i>
+                                Create Account
+                            </button>
+
+                        </form>
+
+                        <!-- Google Sign-Up Option -->
+                        <div class="d-flex align-items-center my-3">
+                            <hr class="flex-grow-1">
+                            <span class="px-2 small text-muted fw-semibold">OR</span>
+                            <hr class="flex-grow-1">
+                        </div>
+
+                        <a href="{% url 'accounts:google_login' %}"
+                           class="btn btn-outline-dark w-100 py-2 d-flex align-items-center justify-content-center gap-2 fw-semibold"
+                           style="border-radius:10px;">
+                            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            <span>Continue with Google</span>
+                        </a>
+
+                        <!-- =================================================
+                             LOGIN SECTION
+                        ================================================= -->
+
+                        <div class="login-section">
+
+                            <p>Already have an account?</p>
+
+                            <a
+                                href="{% url 'accounts:login' %}"
+                                class="login-link"
+                            >
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                Login to Your Account
+                            </a>
+
+                        </div>
+
+                        <!-- =================================================
+                             HOME LINK
+                        ================================================= -->
+
+                        <div class="home-link-wrapper">
+
+                            <a
+                                href="{% url 'home' %}"
+                                class="home-link"
+                            >
+                                <i class="bi bi-house-fill"></i>
+                                Back to Home
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     REGISTRATION PAGE CSS
+========================================================= -->
+
+<style>
+
+.register-page {
+    padding: 35px 0 60px;
+}
+
+.register-card {
+    border-radius: 22px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: all 0.3s ease;
+}
+
+.register-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15) !important;
+}
+
+.register-header {
+    padding: 35px 25px;
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+}
+
+.register-header h2 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.register-header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.register-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    font-size: 34px;
+}
+
+.register-body {
+    padding: 35px 40px;
+}
+
+.profile-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8f9ff, #eef4ff);
+    border: 1px solid #e1e7f5;
+}
+
+.profile-preview-wrapper {
+    flex-shrink: 0;
+}
+
+.profile-preview {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+    color: white;
+    font-size: 42px;
+    border: 4px solid white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.profile-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-upload-content {
+    flex: 1;
+}
+
+.profile-upload-content h5 {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.profile-upload-content p {
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.profile-upload-content small {
+    display: block;
+    margin-top: 8px;
+    color: #6c757d;
+}
+
+.profile-upload-btn {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.profile-upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #343a40;
+    font-weight: 600;
+}
+
+.form-group label i {
+    color: #0d6efd;
+    margin-right: 5px;
+}
+
+.req-star {
+    color: #dc3545;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1.5px solid #ced4da;
+    border-radius: 10px;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+}
+
+.form-group.has-error input,
+.form-group input.input-invalid {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.18rem rgba(220, 53, 69, 0.12) !important;
+}
+
+.form-group input.input-valid {
+    border-color: #198754 !important;
+}
+
+.password-input-wrap {
+    position: relative;
+}
+
+.password-input-wrap input {
+    padding-right: 48px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #6c757d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.password-toggle-btn:hover {
+    background: #f1f5f9;
+    color: #0d6efd;
+}
+
+.role-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+}
+
+.role-notice i {
+    color: #0d6efd;
+    font-size: 16px;
+}
+
+.field-help {
+    margin-top: 6px;
+    color: #6c757d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.live-feedback {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    min-height: 0;
+}
+
+.live-feedback.is-valid {
+    color: #15803d;
+}
+
+.live-feedback.is-invalid {
+    color: #dc3545;
+}
+
+/* Strength Meter */
+.strength-meter-wrap {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.strength-meter-wrap.visible {
+    display: flex;
+}
+
+.strength-bar-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.strength-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.strength-label {
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 56px;
+    text-align: right;
+}
+
+/* Password Checklist */
+.password-help {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.password-help-title {
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pw-rule-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pw-rule {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 3px 0;
+    color: #64748b;
+    transition: color 0.2s ease;
+}
+
+.pw-rule .rule-icon {
+    font-size: 13px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.pw-rule.rule-pass {
+    color: #15803d;
+}
+
+.pw-rule.rule-fail {
+    color: #dc2626;
+    font-weight: 500;
+}
+
+.field-error {
+    margin-top: 6px;
+    color: #dc3545;
+    font-size: 13px;
+}
+
+.field-error ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.form-error-box {
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.register-btn {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.register-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
+}
+
+.login-section {
+    margin-top: 30px;
+    padding-top: 25px;
+    text-align: center;
+    border-top: 1px solid #e9ecef;
+}
+
+.login-section p {
+    margin-bottom: 10px;
+    color: #6c757d;
+}
+
+.login-link {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid #0d6efd;
+    border-radius: 8px;
+    color: #0d6efd;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.login-link:hover {
+    color: white;
+    background: #0d6efd;
+    transform: translateY(-2px);
+}
+
+.home-link-wrapper {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.home-link {
+    color: #6c757d;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.home-link:hover {
+    color: #0d6efd;
+}
+
+@media (max-width: 576px) {
+    .register-page {
+        padding: 20px 0 40px;
+    }
+
+    .register-header {
+        padding: 28px 18px;
+    }
+
+    .register-header h2 {
+        font-size: 24px;
+    }
+
+    .register-body {
+        padding: 25px 20px;
+    }
+
+    .profile-upload-section {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .profile-upload-content,
+    .profile-upload-btn {
+        width: 100%;
+    }
+}
+
+</style>
+
+
+<!-- =========================================================
+     REGISTRATION INTERACTIVE VALIDATION & PREVIEW SCRIPT
+========================================================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // ---------------------------------------------------------
+    // 1. Profile Image Preview
+    // ---------------------------------------------------------
+    const fileInput = document.getElementById("{{ form.profile_picture.id_for_label }}");
+    const preview = document.getElementById("profilePreview");
+    const fileName = document.getElementById("fileName");
+
+    if (fileInput && preview) {
+        fileInput.addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (fileName) {
+                fileName.textContent = file.name;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Profile Preview">`;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ---------------------------------------------------------
+    // 2. Show / Hide Password Toggles
+    // ---------------------------------------------------------
+    document.querySelectorAll(".password-toggle-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const target = document.getElementById(btn.dataset.target);
+            if (!target) return;
+            const isHidden = target.type === "password";
+            target.type = isHidden ? "text" : "password";
+            const icon = btn.querySelector("i");
+            if (icon) {
+                icon.className = isHidden ? "bi bi-eye-slash" : "bi bi-eye";
+            }
+        });
+    });
+
+    // ---------------------------------------------------------
+    // 3. Live Validation for Username, Email, Phone, Password, Confirm Password
+    // ---------------------------------------------------------
+    const form = document.getElementById("registerForm");
+    const usernameInput = document.getElementById("{{ form.username.id_for_label }}");
+    const emailInput = document.getElementById("{{ form.email.id_for_label }}");
+    const phoneInput = document.getElementById("{{ form.phone_number.id_for_label }}");
+    const pw1Input = document.getElementById("{{ form.password1.id_for_label }}");
+    const pw2Input = document.getElementById("{{ form.password2.id_for_label }}");
+
+    const usernameFb = document.getElementById("usernameFeedback");
+    const emailFb = document.getElementById("emailFeedback");
+    const phoneFb = document.getElementById("phoneFeedback");
+    const pw1Fb = document.getElementById("password1Feedback");
+    const pwMatchFb = document.getElementById("passwordMatchFeedback");
+
+    const ruleSimilar = document.getElementById("rule-similar");
+    const ruleLength = document.getElementById("rule-length");
+    const ruleCommon = document.getElementById("rule-common");
+    const ruleNumeric = document.getElementById("rule-numeric");
+
+    const strengthWrap = document.getElementById("strengthMeterWrap");
+    const strengthFill = document.getElementById("strengthBarFill");
+    const strengthLabel = document.getElementById("strengthLabel");
+
+    const COMMON_PASSWORDS = new Set([
+        "password", "password1", "password12", "password123", "password1234",
+        "12345678", "123456789", "1234567890", "qwerty123", "qwertyuiop",
+        "iloveyou", "admin123", "welcome1", "welcome123", "letmein1",
+        "abc12345", "abcd1234", "bangladesh", "dhaka123", "dhaka1234",
+        "passw0rd", "football", "baseball", "dragon12", "monkey12",
+        "sunshine", "princess", "trustno1", "starwars", "master12",
+        "aaaaaaaa", "11111111", "00000000", "abcdefgh", "student1", "student123"
+    ]);
+
+    function setFeedback(input, fbEl, valid, message) {
+        if (!input || !fbEl) return;
+        const group = input.closest(".form-group");
+        if (group) {
+            group.classList.remove("has-error");
+        }
+        input.classList.remove("input-valid", "input-invalid");
+        fbEl.classList.remove("is-valid", "is-invalid");
+        if (!message) {
+            fbEl.textContent = "";
+            return;
+        }
+        input.classList.add(valid ? "input-valid" : "input-invalid");
+        fbEl.classList.add(valid ? "is-valid" : "is-invalid");
+        fbEl.innerHTML = `<i class="bi ${valid ? "bi-check-circle-fill" : "bi-exclamation-circle-fill"} me-1"></i>${message}`;
+    }
+
+    function setRuleState(el, state) {
+        if (!el) return;
+        el.classList.remove("rule-pass", "rule-fail");
+        const icon = el.querySelector(".rule-icon");
+        if (state === "pass") {
+            el.classList.add("rule-pass");
+            if (icon) icon.className = "bi bi-check-circle-fill rule-icon";
+        } else if (state === "fail") {
+            el.classList.add("rule-fail");
+            if (icon) icon.className = "bi bi-x-circle-fill rule-icon";
+        } else {
+            if (icon) icon.className = "bi bi-circle rule-icon";
+        }
+    }
+
+    function normalizePhone(raw) {
+        const cleaned = (raw || "").trim().replace(/[\s\-()]+/g, "");
+        if (cleaned.startsWith("+880") && cleaned.length === 14) {
+            return "0" + cleaned.slice(4);
+        }
+        if (cleaned.startsWith("880") && cleaned.length === 13) {
+            return "0" + cleaned.slice(3);
+        }
+        return cleaned;
+    }
+
+    function checkUsername(showEmptyError) {
+        const val = (usernameInput ? usernameInput.value : "").trim();
+        if (!val) {
+            setFeedback(usernameInput, usernameFb, false, showEmptyError ? "Username is required." : "");
+            return false;
+        }
+        if (val.length < 3) {
+            setFeedback(usernameInput, usernameFb, false, "Username must be at least 3 characters long.");
+            return false;
+        }
+        if (/\s/.test(val)) {
+            setFeedback(usernameInput, usernameFb, false, "Username cannot contain spaces.");
+            return false;
+        }
+        if (!/^[\w.@+-]+$/.test(val)) {
+            setFeedback(usernameInput, usernameFb, false, "Only letters, digits, and @/./+/-/_ are allowed.");
+            return false;
+        }
+        setFeedback(usernameInput, usernameFb, true, "Looks good.");
+        return true;
+    }
+
+    function checkEmail(showEmptyError) {
+        const val = (emailInput ? emailInput.value : "").trim();
+        if (!val) {
+            setFeedback(emailInput, emailFb, false, showEmptyError ? "Email address is required." : "");
+            return false;
+        }
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRegex.test(val)) {
+            setFeedback(emailInput, emailFb, false, "Please enter a valid email address.");
+            return false;
+        }
+        setFeedback(emailInput, emailFb, true, "Valid email format.");
+        return true;
+    }
+
+    function checkPhone(showEmptyError) {
+        const raw = (phoneInput ? phoneInput.value : "").trim();
+        if (!raw) {
+            setFeedback(phoneInput, phoneFb, false, showEmptyError ? "Phone number is required." : "");
+            return false;
+        }
+        const norm = normalizePhone(raw);
+        const isBD = /^01[3-9]\d{8}$/.test(norm);
+        const isIntl = /^\+(?!88)[1-9]\d{9,13}$/.test(norm);
+        if (!isBD && !isIntl) {
+            setFeedback(phoneInput, phoneFb, false, "Enter a valid BD mobile number (e.g. 01712345678 or +8801712345678).");
+            return false;
+        }
+        setFeedback(phoneInput, phoneFb, true, "Valid mobile number.");
+        return true;
+    }
+
+    function isSimilarToPersonalInfo(pw) {
+        const lowerPw = pw.toLowerCase();
+        const pwDigits = pw.replace(/\D+/g, "");
+
+        const personalTokens = [];
+        const uname = (usernameInput ? usernameInput.value : "").trim().toLowerCase();
+        const email = (emailInput ? emailInput.value : "").trim().toLowerCase();
+        const emailLocal = email.includes("@") ? email.split("@")[0] : email;
+
+        [uname, emailLocal].forEach(function (val) {
+            if (!val) return;
+            if (val.length >= 3) personalTokens.push(val);
+            val.split(/[\W_]+/).forEach(function (part) {
+                if (part.length >= 3) personalTokens.push(part);
+            });
+        });
+
+        for (const token of personalTokens) {
+            if (lowerPw.includes(token)) {
+                return true;
+            }
+        }
+
+        const phoneNorm = normalizePhone(phoneInput ? phoneInput.value : "");
+        const phoneDigits = phoneNorm.replace(/\D+/g, "");
+        if (phoneDigits.length >= 6) {
+            if (lowerPw.includes(phoneDigits) || pwDigits.includes(phoneDigits)) {
+                return true;
+            }
+            if (phoneDigits.length >= 8) {
+                const last8 = phoneDigits.slice(-8);
+                if (lowerPw.includes(last8) || pwDigits.includes(last8)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function checkPassword1(showEmptyError) {
+        const pw = pw1Input ? pw1Input.value : "";
+
+        if (!pw) {
+            setRuleState(ruleSimilar, "idle");
+            setRuleState(ruleLength, "idle");
+            setRuleState(ruleCommon, "idle");
+            setRuleState(ruleNumeric, "idle");
+            if (strengthWrap) strengthWrap.classList.remove("visible");
+            setFeedback(pw1Input, pw1Fb, false, showEmptyError ? "Password is required." : "");
+            return false;
+        }
+
+        const trimmed = pw.trim();
+        const hasEdgeSpace = pw !== trimmed;
+        const okLength = trimmed.length >= 8 && !hasEdgeSpace;
+        const okNumeric = !/^\d+$/.test(trimmed);
+        const okCommon = !COMMON_PASSWORDS.has(trimmed.toLowerCase());
+        const okSimilar = !isSimilarToPersonalInfo(pw);
+
+        setRuleState(ruleSimilar, okSimilar ? "pass" : "fail");
+        setRuleState(ruleLength, okLength ? "pass" : "fail");
+        setRuleState(ruleCommon, okCommon ? "pass" : "fail");
+        setRuleState(ruleNumeric, okNumeric ? "pass" : "fail");
+
+        // Strength meter calculation
+        if (strengthWrap && strengthFill && strengthLabel) {
+            strengthWrap.classList.add("visible");
+            let score = 0;
+            if (okLength) score += 1;
+            if (okNumeric && okCommon && okSimilar) score += 1;
+            if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
+            if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score += 1;
+            if (trimmed.length >= 12) score += 1;
+
+            const allCoreOk = okLength && okNumeric && okCommon && okSimilar;
+            if (!allCoreOk) {
+                strengthFill.style.width = "25%";
+                strengthFill.style.backgroundColor = "#dc2626";
+                strengthLabel.style.color = "#dc2626";
+                strengthLabel.textContent = "Weak";
+            } else if (score <= 2) {
+                strengthFill.style.width = "50%";
+                strengthFill.style.backgroundColor = "#f59e0b";
+                strengthLabel.style.color = "#d97706";
+                strengthLabel.textContent = "Fair";
+            } else if (score <= 3) {
+                strengthFill.style.width = "75%";
+                strengthFill.style.backgroundColor = "#0ea5e9";
+                strengthLabel.style.color = "#0284c7";
+                strengthLabel.textContent = "Good";
+            } else {
+                strengthFill.style.width = "100%";
+                strengthFill.style.backgroundColor = "#16a34a";
+                strengthLabel.style.color = "#15803d";
+                strengthLabel.textContent = "Strong";
+            }
+        }
+
+        const allOk = okLength && okNumeric && okCommon && okSimilar;
+        if (!allOk) {
+            let msg = "Please meet all password requirements above.";
+            if (hasEdgeSpace) {
+                msg = "Password cannot start or end with spaces.";
+            } else if (!okLength) {
+                msg = "Password must contain at least 8 characters.";
+            } else if (!okNumeric) {
+                msg = "Password cannot be entirely numeric.";
+            } else if (!okSimilar) {
+                msg = "Password cannot be too similar to your personal information.";
+            } else if (!okCommon) {
+                msg = "This password is too common. Choose a stronger password.";
+            }
+            setFeedback(pw1Input, pw1Fb, false, msg);
+            return false;
+        }
+
+        setFeedback(pw1Input, pw1Fb, true, "Password meets all requirements.");
+        return true;
+    }
+
+    function checkPassword2(showEmptyError) {
+        const pw1 = pw1Input ? pw1Input.value : "";
+        const pw2 = pw2Input ? pw2Input.value : "";
+
+        if (!pw2) {
+            setFeedback(pw2Input, pwMatchFb, false, showEmptyError ? "Please confirm your password." : "");
+            return false;
+        }
+        if (pw1 !== pw2) {
+            setFeedback(pw2Input, pwMatchFb, false, "The two password fields do not match.");
+            return false;
+        }
+        setFeedback(pw2Input, pwMatchFb, true, "Passwords match.");
+        return true;
+    }
+
+    if (usernameInput) {
+        usernameInput.addEventListener("input", function () {
+            checkUsername(false);
+            if (pw1Input && pw1Input.value) checkPassword1(false);
+        });
+    }
+    if (emailInput) {
+        emailInput.addEventListener("input", function () {
+            checkEmail(false);
+            if (pw1Input && pw1Input.value) checkPassword1(false);
+        });
+    }
+    if (phoneInput) {
+        phoneInput.addEventListener("input", function () {
+            checkPhone(false);
+            if (pw1Input && pw1Input.value) checkPassword1(false);
+        });
+    }
+    if (pw1Input) {
+        pw1Input.addEventListener("input", function () {
+            checkPassword1(false);
+            if (pw2Input && pw2Input.value) checkPassword2(false);
+        });
+    }
+    if (pw2Input) {
+        pw2Input.addEventListener("input", function () {
+            checkPassword2(false);
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            const okUser = checkUsername(true);
+            const okEmail = checkEmail(true);
+            const okPhone = checkPhone(true);
+            const okPw1 = checkPassword1(true);
+            const okPw2 = checkPassword2(true);
+
+            if (!(okUser && okEmail && okPhone && okPw1 && okPw2)) {
+                event.preventDefault();
+                const firstInvalid = form.querySelector(".input-invalid");
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

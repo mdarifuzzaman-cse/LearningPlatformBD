@@ -1,0 +1,47 @@
+<!-- Smart Back Button -->
+
+<div class="smart-back-wrapper mb-4">
+
+    <button
+        type="button"
+        class="btn btn-light smart-back-btn"
+        onclick="smartBack()"
+    >
+
+        <i class="bi bi-arrow-left"></i>
+
+        <span id="backButtonText">
+            Back
+        </span>
+
+    </button>
+
+</div>
+
+
+<script>
+
+function smartBack() {
+
+    /*
+    Check whether the current page
+    was opened from another page
+    */
+
+    if (
+        document.referrer &&
+        document.referrer.startsWith(window.location.origin) &&
+        window.history.length > 1
+    ) {
+
+        window.history.back();
+
+    } else {
+
+        window.location.href = "{% url 'home' %}";
+
+    }
+
+}
+
+</script>

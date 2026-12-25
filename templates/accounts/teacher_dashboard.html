@@ -1,0 +1,1319 @@
+{% extends "base.html" %}
+
+{% block title %}
+Teacher Dashboard
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ===============================
+   Dashboard Cards
+================================ */
+
+.card{
+    border:none;
+    border-radius:18px;
+    transition:all .30s ease;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 14px 30px rgba(0,0,0,.12);
+}
+
+/* ===============================
+   Course Card
+================================ */
+
+.course-card{
+    border-radius:18px;
+    overflow:hidden;
+    transition:all .35s ease;
+    background:#fff;
+}
+
+.course-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 18px 35px rgba(0,0,0,.15);
+}
+
+/* ===============================
+   Course Image
+================================ */
+
+.course-image{
+    height:210px;
+    width:100%;
+    object-fit:cover;
+    transition:transform .5s ease;
+}
+
+.course-card:hover .course-image{
+    transform:scale(1.05);
+}
+
+/* ===============================
+   Buttons
+================================ */
+
+.btn{
+    border-radius:12px;
+    transition:.30s;
+    font-weight:600;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.action-btn{
+    width:32%;
+}
+
+/* ===============================
+   Quick Action Buttons
+================================ */
+
+.quick-btn{
+    min-height:80px;
+    font-size:17px;
+    font-weight:700;
+    border-radius:14px;
+}
+
+/* ===============================
+   Statistics Cards
+================================ */
+
+.stats-card{
+    border-radius:18px;
+    overflow:hidden;
+}
+
+.stats-card h2{
+    font-size:34px;
+    font-weight:700;
+}
+
+.stats-card h6{
+    margin-top:8px;
+    font-weight:600;
+}
+
+/* ===============================
+   Analytics Cards
+================================ */
+
+.analytics-card{
+    border-radius:18px;
+}
+
+.progress{
+    height:14px;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    font-weight:bold;
+    transition:width 1.2s ease;
+}
+
+/* ===============================
+   Performance Summary
+================================ */
+
+.performance-score{
+    font-size:36px;
+    font-weight:bold;
+    color:#0d6efd;
+}
+
+.performance-label{
+    font-size:14px;
+    color:#6c757d;
+}
+
+/* ===============================
+   Notifications
+================================ */
+
+.notification-item{
+    transition:.25s;
+    border-radius:10px;
+}
+
+.notification-item:hover{
+    background:#f8f9fa;
+}
+
+/* ===============================
+   Timeline
+================================ */
+
+.timeline-item{
+    transition:.25s;
+}
+
+.timeline-item:hover{
+    transform:translateX(5px);
+}
+
+/* ===============================
+   Chart
+================================ */
+
+canvas{
+    max-height:380px;
+}
+
+/* ===============================
+   Responsive
+================================ */
+
+@media (max-width:768px){
+
+    .course-image{
+        height:180px;
+    }
+
+    .quick-btn{
+        min-height:70px;
+        font-size:15px;
+    }
+
+    .stats-card h2{
+        font-size:28px;
+    }
+
+}
+
+</style>
+<div class="container mt-5">
+<!-- ==========================
+     Premium Welcome Banner
+========================== -->
+
+<div class="card shadow-lg border-0 mb-4 overflow-hidden">
+
+    <div
+        class="card-body text-white p-4"
+        style="background: linear-gradient(135deg,#198754,#20c997,#0d6efd);"
+    >
+
+        <div class="row align-items-center">
+
+            <!-- Profile -->
+
+            <div class="col-lg-2 col-md-3 text-center mb-3 mb-md-0">
+
+                {% if request.user.profile_picture %}
+
+                    <img
+                        src="{{ request.user.profile_picture.url }}"
+                        class="rounded-circle border border-4 border-white shadow"
+                        width="130"
+                        height="130"
+                        style="object-fit:cover;"
+                    >
+
+                {% else %}
+
+                    <img
+                        src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=ffffff&color=198754&size=256"
+                        class="rounded-circle border border-4 border-white shadow"
+                        width="130"
+                        height="130"
+                    >
+
+                {% endif %}
+
+            </div>
+
+            <!-- Welcome Text -->
+
+            <div class="col-lg-6 col-md-5">
+
+                <h2 class="fw-bold mb-2">
+
+                    👨‍🏫 Welcome Back,
+                    {{ request.user.first_name|default:request.user.username }}
+
+                </h2>
+
+                <p class="mb-3 fs-5">
+
+                    Inspire your students and manage your courses with confidence.
+
+                </p>
+
+                <span class="badge bg-light text-dark px-3 py-2 me-2">
+
+                    Teacher Dashboard
+
+                </span>
+
+                <span class="badge bg-warning text-dark px-3 py-2">
+
+                    Active Instructor
+
+                </span>
+
+            </div>
+
+            <!-- Statistics -->
+
+            <div class="col-lg-4 col-md-4 mt-4 mt-md-0">
+
+                <div class="row g-3">
+
+                    <div class="col-6">
+
+                        <div class="bg-white bg-opacity-25 rounded-4 p-3 text-center">
+
+                            <h3 class="fw-bold mb-1">
+
+                                {{ total_courses }}
+
+                            </h3>
+
+                            <small>
+
+                                📚 Courses
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-6">
+
+                        <div class="bg-white bg-opacity-25 rounded-4 p-3 text-center">
+
+                            <h3 class="fw-bold mb-1">
+
+                                {{ total_students }}
+
+                            </h3>
+
+                            <small>
+
+                                👨‍🎓 Students
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-6">
+
+                        <div class="bg-white bg-opacity-25 rounded-4 p-3 text-center">
+
+                            <h3 class="fw-bold mb-1">
+
+                                {{ published_courses }}
+
+                            </h3>
+
+                            <small>
+
+                                ✅ Published
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-6">
+
+                        <div class="bg-white bg-opacity-25 rounded-4 p-3 text-center">
+
+                            <h3 class="fw-bold mb-1">
+
+                                {{ draft_courses }}
+
+                            </h3>
+
+                            <small>
+
+                                📝 Draft
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     Premium Statistics
+========================== -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Total Courses -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stats-card text-white h-100"
+             style="background:linear-gradient(135deg,#0d6efd,#4f8dfd);">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <small class="text-uppercase opacity-75">
+
+                        Total Courses
+
+                    </small>
+
+                    <h2 class="mt-2 mb-0 fw-bold">
+
+                        {{ total_courses }}
+
+                    </h2>
+
+                </div>
+
+                <div style="font-size:48px;">
+
+                    📚
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Published -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stats-card text-white h-100"
+             style="background:linear-gradient(135deg,#198754,#34c38f);">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <small class="text-uppercase opacity-75">
+
+                        Published
+
+                    </small>
+
+                    <h2 class="mt-2 mb-0 fw-bold">
+
+                        {{ published_courses }}
+
+                    </h2>
+
+                </div>
+
+                <div style="font-size:48px;">
+
+                    ✅
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Draft -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stats-card text-dark h-100"
+             style="background:linear-gradient(135deg,#ffc107,#ffd95a);">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <small class="text-uppercase opacity-75">
+
+                        Draft
+
+                    </small>
+
+                    <h2 class="mt-2 mb-0 fw-bold">
+
+                        {{ draft_courses }}
+
+                    </h2>
+
+                </div>
+
+                <div style="font-size:48px;">
+
+                    📝
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Students -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="card stats-card text-white h-100"
+             style="background:linear-gradient(135deg,#dc3545,#ff6b6b);">
+
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <small class="text-uppercase opacity-75">
+
+                        Students
+
+                    </small>
+
+                    <h2 class="mt-2 mb-0 fw-bold">
+
+                        {{ total_students }}
+
+                    </h2>
+
+                </div>
+
+                <div style="font-size:48px;">
+
+                    👨‍🎓
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Quick Actions -->
+
+    <div class="card shadow border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+
+            <h5 class="mb-0">
+
+                ⚡ Quick Actions
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-lg-3 col-md-6">
+                    <a href="{% url 'courses:create_course' %}" class="btn btn-success w-100 py-3">
+                        ➕<br>Create Course
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a href="{% url 'courses:teacher_course_list' %}" class="btn btn-warning w-100 py-3">
+                        🎬<br>Manage Courses & Videos
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-primary w-100 py-3">
+                        👤<br>My Profile
+                    </a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <a href="{% url 'courses:course_list' %}" class="btn btn-info text-white w-100 py-3">
+                        📚<br>Explore Platform
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Teacher Evaluation & Student Feedback Summary -->
+    <div class="card shadow border-0 mb-4">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">⭐ Student Teacher Evaluations (শিক্ষক মূল্যায়ণ)</h5>
+            <span class="badge bg-dark">Avg Teacher Rating: ⭐ {{ avg_teacher_rating }}/5 · Clarity: {{ avg_teaching_quality }}/5 ({{ total_reviews }} Reviews)</span>
+        </div>
+        <div class="card-body">
+            {% if recent_reviews %}
+                <div class="row g-3">
+                    {% for review in recent_reviews %}
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong>{{ review.student.get_full_name|default:review.student.username }}</strong>
+                                    <span class="badge bg-warning text-dark">Teacher: {{ review.teacher_rating }}/5 · Course: {{ review.course_rating }}/5</span>
+                                </div>
+                                <div class="small text-muted mb-2">{{ review.course.title }} · {{ review.updated_at|date:"d M Y" }}</div>
+                                <p class="small mb-0">{{ review.comment|default:"No written comment." }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No student evaluations received yet. Once students enroll and rate your courses, their feedback will appear here.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Teacher Notifications -->
+
+    <div class="card shadow border-0 mt-4">
+
+        <div class="card-header bg-warning text-dark">
+
+            <h4 class="mb-0">
+
+                🔔 Notifications
+
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+            <p><strong>Total Notifications:</strong> {{ notifications|length }}</p>
+
+            {% if notifications %}
+
+                <div class="list-group list-group-flush">
+
+                    {% for notice in notifications %}
+
+                    <div class="list-group-item d-flex align-items-center">
+
+                        <span class="fs-4 me-3">
+
+                            {{ notice.icon }}
+
+                        </span>
+
+                        <div>
+
+                            <div class="fw-semibold">
+
+                                {{ notice.message }}
+
+                            </div>
+
+                        </div>
+
+                        <span class="badge bg-{{ notice.type }} ms-auto">
+
+                            {{ notice.type|title }}
+
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-light mb-0">
+
+                    No notifications available.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Teacher Analytics -->
+
+<div class="card shadow border-0 mb-4">
+
+    <div class="card-header bg-secondary text-white">
+
+        <h5 class="mb-0">
+            📊 Teacher Analytics
+        </h5>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6 mb-4">
+
+                <h6 class="mb-2">
+
+                    Published Courses
+                    ({{ published_percentage }}%)
+
+                </h6>
+
+                <div class="progress" style="height:22px;">
+
+                    <div
+                        class="progress-bar bg-success"
+                        role="progressbar"
+                        style="width: {{ published_percentage }}%;"
+                    >
+
+                        {{ published_percentage }}%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 mb-4">
+
+                <h6 class="mb-2">
+
+                    Draft Courses
+                    ({{ draft_percentage }}%)
+
+                </h6>
+
+                <div class="progress" style="height:22px;">
+
+                    <div
+                        class="progress-bar bg-warning text-dark"
+                        role="progressbar"
+                        style="width: {{ draft_percentage }}%;"
+                    >
+
+                        {{ draft_percentage }}%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="row text-center">
+
+            <div class="col-md-4">
+
+                <h3 class="text-primary">
+
+                    {{ total_courses }}
+
+                </h3>
+
+                <p class="mb-0">
+
+                    Total Courses
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <h3 class="text-success">
+
+                    {{ total_students }}
+
+                </h3>
+
+                <p class="mb-0">
+
+                    Total Students
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <h3 class="text-danger">
+
+                    {{ average_students }}
+
+                </h3>
+
+                <p class="mb-0">
+
+                    Avg Students / Course
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- Performance Widgets -->
+
+<div class="row mt-4">
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card shadow border-0 text-center h-100">
+
+            <div class="card-body">
+
+                <h1>📚</h1>
+
+                <h5>{{ total_courses }}</h5>
+
+                <small class="text-muted">
+                    Total Courses
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card shadow border-0 text-center h-100">
+
+            <div class="card-body">
+
+                <h1>✅</h1>
+
+                <h5>{{ published_percentage }}%</h5>
+
+                <small class="text-muted">
+                    Publish Rate
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card shadow border-0 text-center h-100">
+
+            <div class="card-body">
+
+                <h1>👨‍🎓</h1>
+
+                <h5>{{ total_students }}</h5>
+
+                <small class="text-muted">
+                    Total Students
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card shadow border-0 text-center h-100">
+
+            <div class="card-body">
+
+                <h1>⭐</h1>
+
+                <h5>{{ average_students }}</h5>
+
+                <small class="text-muted">
+                    Avg Students / Course
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Teacher Performance Summary -->
+
+<div class="card shadow border-0 mt-4">
+
+    <div class="card-header bg-success text-white">
+
+        <h4 class="mb-0">
+
+            🏆 Teacher Performance Summary
+
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row text-center">
+
+            <div class="col-md-3 mb-3">
+
+                <h2 class="text-warning">
+
+                    ⭐⭐⭐⭐⭐
+
+                </h2>
+
+                <small class="text-muted">
+
+                    Performance Level
+
+                </small>
+
+                <h5 class="mt-2 text-success">
+
+                    {{ performance_level }}
+
+                </h5>
+
+            </div>
+
+            <div class="col-md-3 mb-3">
+
+                <h2 class="text-primary">
+
+                    {{ overall_score }}
+
+                </h2>
+
+                <small class="text-muted">
+
+                    Overall Score
+
+                </small>
+
+                <div class="progress mt-2" style="height:10px;">
+
+                    <div
+                        class="progress-bar bg-primary"
+                        style="width:{{ overall_score }}%;"
+                    ></div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3 mb-3">
+
+                <h2 class="text-success">
+
+                    {{ published_percentage }}%
+
+                </h2>
+
+                <small class="text-muted">
+
+                    Publish Rate
+
+                </small>
+
+            </div>
+
+            <div class="col-md-3 mb-3">
+
+                <h2 class="text-danger">
+
+                    {{ average_students }}
+
+                </h2>
+
+                <small class="text-muted">
+
+                    Avg Students / Course
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Recent Courses -->
+
+<div class="card shadow border-0 mt-4">
+
+    <div class="card-header bg-primary text-white">
+
+        <h4 class="mb-0">
+            📚 Recent Courses
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        {% if recent_courses %}
+
+        <div class="row g-4">
+
+            {% for course in recent_courses %}
+
+            <div class="col-xl-4 col-lg-4 col-md-6">
+
+                <div class="card h-100 border-0 shadow-sm course-card">
+
+                    {% if course.thumbnail %}
+
+                    <img
+                        src="{{ course.thumbnail.url }}"
+                        class="card-img-top course-image"
+                        alt="{{ course.title }}"
+                    >
+
+                    {% else %}
+
+                    <img
+                        src="https://via.placeholder.com/600x350?text=No+Image"
+                        class="card-img-top course-image"
+                        alt="No Image"
+                    >
+
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="fw-bold">
+
+                            {{ course.title }}
+
+                        </h5>
+
+                        <p class="text-muted small">
+
+                            {{ course.description|truncatewords:18 }}
+
+                        </p>
+
+                        <div class="mb-2">
+
+                            <strong>Price :</strong>
+
+                            <span class="text-success fw-bold">
+
+                                ৳ {{ course.price }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            {% if course.is_published %}
+
+                            <span class="badge bg-success">
+
+                                ✅ Published
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                📝 Draft
+
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="mt-auto">
+
+                            <div class="d-flex justify-content-between gap-2">
+
+                                <a
+                                    href="{% url 'courses:course_detail' course.slug %}"
+                                    class="btn btn-primary btn-sm flex-fill"
+                                >
+                                    👁 View
+                                </a>
+
+                                <a
+                                    href="{% url 'courses:update_course' course.slug %}"
+                                    class="btn btn-warning btn-sm flex-fill"
+                                >
+                                    ✏ Edit
+                                </a>
+
+                                <a
+                                    href="{% url 'courses:delete_course' course.slug %}"
+                                    class="btn btn-danger btn-sm flex-fill"
+                                >
+                                    🗑 Delete
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info text-center mb-0">
+
+            <h5 class="mb-2">
+
+                📚 No Courses Found
+
+            </h5>
+
+            <p class="mb-0">
+
+                You haven't created any courses yet.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<!-- Activity Timeline -->
+
+<div class="card shadow border-0 mt-4">
+
+    <div class="card-header bg-success text-white">
+
+        <h4 class="mb-0">
+
+            🕒 Recent Activity
+
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        {% if activities %}
+
+            <div class="list-group list-group-flush">
+
+                {% for activity in activities %}
+
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h6 class="mb-1">
+
+                            {{ activity.icon }}
+
+                            {{ activity.title }}
+
+                        </h6>
+
+                        <small class="text-muted">
+
+                            {{ activity.date|date:"d M Y, h:i A" }}
+
+                        </small>
+
+                    </div>
+
+                    <span class="badge bg-{{ activity.color }}">
+
+                        {{ activity.status }}
+
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-secondary mb-0">
+
+                No recent activity found.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<!-- Course Statistics -->
+
+<div class="card shadow border-0 mt-4">
+
+    <div class="card-header bg-dark text-white">
+
+        <h4 class="mb-0">
+
+            📊 Course Statistics
+
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <div style="height:350px;">
+
+            <canvas id="courseChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById("courseChart");
+
+new Chart(ctx, {
+
+    type: "bar",
+
+    data: {
+
+        labels: [
+
+            {% for label in chart_labels %}
+
+                "{{ label }}",
+
+            {% endfor %}
+
+        ],
+
+        datasets: [{
+
+            label: "Courses",
+
+            data: [
+
+                {% for value in chart_values %}
+
+                    {{ value }},
+
+                {% endfor %}
+
+            ],
+
+            backgroundColor: [
+
+                "#198754",
+
+                "#FFC107"
+
+            ],
+
+            borderRadius: 12,
+
+            borderSkipped: false
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        animation: {
+
+            duration: 1200
+
+        },
+
+        plugins: {
+
+            legend: {
+
+                display: false
+
+            }
+
+        },
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true,
+
+                ticks: {
+
+                    precision: 0,
+
+                    stepSize: 1
+
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

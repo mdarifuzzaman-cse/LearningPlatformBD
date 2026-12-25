@@ -1,0 +1,997 @@
+{% extends "base.html" %}
+
+{% block title %}
+Create Course | Learning Platform BD
+{% endblock %}
+
+{% block content %}
+
+{% include "includes/back_button.html" %}
+
+<div class="container-fluid py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-10 col-lg-11">
+
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden course-card">
+
+                <!-- ========================================= -->
+                <!-- PAGE HEADER -->
+                <!-- ========================================= -->
+
+                <div class="card-header bg-success text-white p-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="header-icon me-3">
+
+                            <i class="bi bi-journal-plus"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2 class="mb-1">
+
+                                Create New Course
+
+                            </h2>
+
+                            <p class="mb-0">
+
+                                Publish your course professionally on
+                                Learning Platform BD
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================= -->
+                <!-- BODY -->
+                <!-- ========================================= -->
+
+                <div class="card-body p-4 p-lg-5">
+
+                    <form
+                        method="POST"
+                        enctype="multipart/form-data"
+                    >
+
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+
+                        <div class="alert alert-danger">
+
+                            <strong>
+
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                                Please correct the errors below.
+
+                            </strong>
+
+                            <hr>
+
+                            {{ form.errors }}
+
+                        </div>
+
+                        {% endif %}
+
+                        <!-- ========================================= -->
+                        <!-- COURSE INFORMATION -->
+                        <!-- ========================================= -->
+
+                        <div class="card mb-4 section-card">
+
+                            <div class="card-header bg-primary text-white">
+
+                                <h5 class="mb-0">
+
+                                    <i class="bi bi-book-half"></i>
+
+                                    Course Information
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="mb-4">
+
+                                    <label class="form-label fw-bold">
+
+                                        {{ form.title.label }}
+
+                                    </label>
+
+                                    {{ form.title }}
+
+                                </div>
+
+                                <div class="mb-4">
+
+                                    <label class="form-label fw-bold">
+
+                                        {{ form.short_description.label }}
+
+                                    </label>
+
+                                    {{ form.short_description }}
+
+                                    <small class="text-muted">
+
+                                        {{ form.short_description.help_text }}
+
+                                    </small>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label fw-bold">
+
+                                        {{ form.description.label }}
+
+                                    </label>
+
+                                    {{ form.description }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- THUMBNAIL -->
+                        <!-- ========================================= -->
+
+                        <div class="card mb-4 section-card">
+
+                            <div class="card-header bg-info text-white">
+
+                                <h5 class="mb-0">
+
+                                    <i class="bi bi-image-fill"></i>
+
+                                    Course Thumbnail
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="mb-4">
+
+                                    <label class="form-label fw-bold">
+
+                                        {{ form.thumbnail.label }}
+
+                                    </label>
+
+                                    {{ form.thumbnail }}
+
+                                </div>
+
+                                <div class="row">
+
+                                    <!-- Preview -->
+
+                                    <div class="col-lg-7">
+
+                                        <img
+
+                                            id="previewImage"
+
+                                            src="https://via.placeholder.com/800x450?text=Course+Thumbnail"
+
+                                            class="img-fluid rounded shadow"
+
+                                            alt="Thumbnail Preview"
+
+                                        >
+
+                                    </div>
+
+                                    <!-- Information -->
+
+                                    <div class="col-lg-5">
+
+                                        <div class="card shadow-sm border-0">
+
+                                            <div class="card-body">
+
+                                                <h6 class="fw-bold mb-3">
+
+                                                    Upload Information
+
+                                                </h6>
+
+                                                <table class="table table-bordered align-middle">
+
+                                                    <tr>
+
+                                                        <th width="40%">
+
+                                                            Image Name
+
+                                                        </th>
+
+                                                        <td id="imageName">
+
+                                                            No file selected
+
+                                                        </td>
+
+                                                    </tr>
+
+                                                    <tr>
+
+                                                        <th>
+
+                                                            Image Size
+
+                                                        </th>
+
+                                                        <td id="imageSize">
+
+                                                            0 KB
+
+                                                        </td>
+
+                                                    </tr>
+
+                                                    <tr>
+
+                                                        <th>
+
+                                                            Status
+
+                                                        </th>
+
+                                                        <td>
+
+                                                            <span
+                                                                id="imageStatus"
+                                                                class="badge bg-secondary"
+                                                            >
+
+                                                                Waiting
+
+                                                            </span>
+
+                                                        </td>
+
+                                                    </tr>
+
+                                                </table>
+
+                                                <button
+
+                                                    type="button"
+
+                                                    id="removeImage"
+
+                                                    class="btn btn-outline-danger w-100"
+
+                                                >
+
+                                                    <i class="bi bi-trash-fill"></i>
+
+                                                    Remove Image
+
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                                                <!-- ========================================= -->
+                        <!-- COURSE DETAILS -->
+                        <!-- ========================================= -->
+
+                        <div class="card mb-4 section-card">
+
+                            <div class="card-header bg-warning">
+
+                                <h5 class="mb-0">
+
+                                    <i class="bi bi-card-list"></i>
+
+                                    Course Details
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.category.label }}
+
+                                        </label>
+
+                                        {{ form.category }}
+
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.level.label }}
+
+                                        </label>
+
+                                        {{ form.level }}
+
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.language.label }}
+
+                                        </label>
+
+                                        {{ form.language }}
+
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.duration.label }}
+
+                                        </label>
+
+                                        {{ form.duration }}
+
+                                        <small class="text-muted">
+
+                                            {{ form.duration.help_text }}
+
+                                        </small>
+
+                                    </div>
+
+                                    {% if user.role == "ADMIN" %}
+
+                                    <div class="col-12 mb-3">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.teacher.label }}
+
+                                        </label>
+
+                                        {{ form.teacher }}
+
+                                    </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- COURSE PRICING -->
+                        <!-- ========================================= -->
+
+                        <div class="card mb-4 section-card">
+
+                            <div class="card-header bg-success text-white">
+
+                                <h5 class="mb-0">
+
+                                    <i class="bi bi-cash-stack"></i>
+
+                                    Course Pricing
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.price.label }}
+
+                                        </label>
+
+                                        <div class="input-group">
+
+                                            <span class="input-group-text">
+
+                                                ৳
+
+                                            </span>
+
+                                            {{ form.price }}
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            {{ form.discount_price.label }}
+
+                                        </label>
+
+                                        <div class="input-group">
+
+                                            <span class="input-group-text">
+
+                                                ৳
+
+                                            </span>
+
+                                            {{ form.discount_price }}
+
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            {{ form.discount_price.help_text }}
+
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Live Price Preview -->
+
+                                <div class="alert alert-light border mt-3">
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <strong>
+
+                                                Original Price
+
+                                            </strong>
+
+                                            <br>
+
+                                            <span
+                                                id="pricePreview"
+                                                class="fs-4 text-success"
+                                            >
+
+                                                ৳0
+
+                                            </span>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <strong>
+
+                                                Discount Price
+
+                                            </strong>
+
+                                            <br>
+
+                                            <span
+                                                id="discountPreview"
+                                                class="fs-4 text-danger"
+                                            >
+
+                                                ৳0
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- PUBLISH SETTINGS -->
+                        <!-- ========================================= -->
+
+                        <div class="card mb-4 section-card">
+
+                            <div class="card-header bg-dark text-white">
+
+                                <h5 class="mb-0">
+
+                                    <i class="bi bi-gear-fill"></i>
+
+                                    Publish Settings
+
+                                </h5>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <div class="row">
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check form-switch mb-4">
+
+                                            {{ form.is_featured }}
+
+                                            <label
+                                                class="form-check-label ms-2"
+                                            >
+
+                                                ⭐ Featured Course
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check form-switch">
+
+                                            {{ form.is_published }}
+
+                                            <label
+                                                class="form-check-label ms-2"
+                                            >
+
+                                                🚀 Publish Course
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- ACTION BUTTONS -->
+                        <!-- ========================================= -->
+
+                        <div
+                            class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4"
+                        >
+
+                            <a
+
+                                href="{% url 'courses:course_list' %}"
+
+                                class="btn btn-outline-secondary btn-lg"
+
+                            >
+
+                                <i class="bi bi-arrow-left-circle"></i>
+
+                                Back to Courses
+
+                            </a>
+
+                            <button
+
+                                type="submit"
+
+                                class="btn btn-success btn-lg px-5"
+
+                            >
+
+                                <i class="bi bi-cloud-upload-fill"></i>
+
+                                Create Course
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.querySelector('input[type="file"]');
+    const previewImage = document.getElementById("previewImage");
+    const imageName = document.getElementById("imageName");
+    const imageSize = document.getElementById("imageSize");
+    const imageStatus = document.getElementById("imageStatus");
+    const removeImage = document.getElementById("removeImage");
+
+    const priceInput = document.querySelector('input[name="price"]');
+    const discountInput = document.querySelector('input[name="discount_price"]');
+
+    const pricePreview = document.getElementById("pricePreview");
+    const discountPreview = document.getElementById("discountPreview");
+
+    // ==========================
+    // Thumbnail Preview
+    // ==========================
+
+    if(fileInput){
+
+        fileInput.addEventListener("change", function(){
+
+            if(this.files.length === 0){
+
+                return;
+
+            }
+
+            const file = this.files[0];
+
+            const allowed = [
+
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+
+            ];
+
+            if(!allowed.includes(file.type)){
+
+                alert("Only JPG, PNG and WEBP images are allowed.");
+
+                this.value="";
+
+                return;
+
+            }
+
+            if(file.size > 5 * 1024 * 1024){
+
+                alert("Maximum image size is 5 MB.");
+
+                this.value="";
+
+                return;
+
+            }
+
+            previewImage.src = URL.createObjectURL(file);
+
+            imageName.innerHTML = file.name;
+
+            imageSize.innerHTML =
+                (file.size / 1024).toFixed(1) + " KB";
+
+            imageStatus.className =
+                "badge bg-success";
+
+            imageStatus.innerHTML =
+                "Ready";
+
+        });
+
+    }
+
+    // ==========================
+    // Remove Image
+    // ==========================
+
+    if(removeImage){
+
+        removeImage.addEventListener("click",function(){
+
+            if(fileInput){
+
+                fileInput.value="";
+
+            }
+
+            previewImage.src =
+                "https://via.placeholder.com/800x450?text=Course+Thumbnail";
+
+            imageName.innerHTML =
+                "No file selected";
+
+            imageSize.innerHTML =
+                "0 KB";
+
+            imageStatus.className =
+                "badge bg-secondary";
+
+            imageStatus.innerHTML =
+                "Waiting";
+
+        });
+
+    }
+
+    // ==========================
+    // Live Price Preview
+    // ==========================
+
+    function updatePrice(){
+
+        const price =
+            priceInput && priceInput.value
+            ? priceInput.value
+            : "0";
+
+        const discount =
+            discountInput && discountInput.value
+            ? discountInput.value
+            : "0";
+
+        pricePreview.innerHTML =
+            "৳ " + price;
+
+        discountPreview.innerHTML =
+            "৳ " + discount;
+
+    }
+
+    if(priceInput){
+
+        priceInput.addEventListener(
+            "input",
+            updatePrice
+        );
+
+    }
+
+    if(discountInput){
+
+        discountInput.addEventListener(
+            "input",
+            updatePrice
+        );
+
+    }
+
+    updatePrice();
+
+});
+
+</script>
+
+
+<style>
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.course-card{
+
+    border-radius:22px;
+
+}
+
+.section-card{
+
+    border:none;
+
+    border-radius:18px;
+
+    transition:.30s;
+
+}
+
+.section-card:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:0 15px 35px rgba(0,0,0,.10);
+
+}
+
+/* =====================================================
+   Header Icon
+===================================================== */
+
+.header-icon{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.20);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:32px;
+
+}
+
+/* =====================================================
+   Image Preview
+===================================================== */
+
+#previewImage{
+
+    width:100%;
+
+    border-radius:15px;
+
+    border:2px dashed #dee2e6;
+
+    padding:8px;
+
+    transition:.30s;
+
+}
+
+#previewImage:hover{
+
+    transform:scale(1.02);
+
+}
+
+/* =====================================================
+   Inputs
+===================================================== */
+
+.form-control,
+
+.form-select{
+
+    min-height:48px;
+
+    border-radius:10px;
+
+}
+
+textarea.form-control{
+
+    min-height:160px;
+
+}
+
+.form-control:focus,
+
+.form-select:focus{
+
+    border-color:#198754;
+
+    box-shadow:
+
+        0 0 0 .2rem rgba(25,135,84,.15);
+
+}
+
+/* =====================================================
+   Buttons
+===================================================== */
+
+.btn{
+
+    border-radius:10px;
+
+    font-weight:600;
+
+}
+
+.btn-success{
+
+    background:linear-gradient(
+        135deg,
+        #198754,
+        #20c997
+    );
+
+    border:none;
+
+}
+
+.btn-success:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 10px 20px rgba(25,135,84,.25);
+
+}
+
+/* =====================================================
+   Switch
+===================================================== */
+
+.form-check-input{
+
+    width:50px;
+
+    height:25px;
+
+}
+
+.form-check-label{
+
+    font-weight:600;
+
+}
+
+/* =====================================================
+   Responsive
+===================================================== */
+
+@media(max-width:768px){
+
+    .header-icon{
+
+        width:60px;
+
+        height:60px;
+
+        font-size:26px;
+
+    }
+
+    .btn-lg{
+
+        width:100%;
+
+    }
+
+}
+
+</style>
+
+{% endblock %}

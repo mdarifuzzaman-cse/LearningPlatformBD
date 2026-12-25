@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% course_title course %} | {% bi "লার্নিং প্ল্যাটফর্ম বিডি" "Learning Platform BD" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .course-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0f5132 100%);
+        color: #fff;
+        padding: 48px 0;
+    }
+    .lesson-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 13px 16px;
+        border-top: 1px solid #edf2f7;
+        text-decoration: none;
+        color: #1f2937;
+        transition: background .18s;
+    }
+    .lesson-row:hover {
+        background: #f8fafc;
+        color: #1CAB55;
+    }
+    .sticky-price-card {
+        top: 86px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- COURSE HERO -->
+<section class="course-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-success px-3 py-2">{{ course.category }}</span>
+                    <span class="badge bg-light text-dark px-3 py-2">{{ course.level }}</span>
+                    <span class="badge bg-info text-dark px-3 py-2">{{ course.language }}</span>
+                    {% if course.is_free %}
+                        <span class="badge bg-warning text-dark px-3 py-2">FREE COURSE</span>
+                    {% else %}
+                        <span class="badge px-3 py-2" style="background:#E2136E;">bKash / Nagad</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="fw-bold display-6 mb-3">{% course_title course %}</h1>
+
+                {% if course.short_description_bn or course.short_description %}
+                    <p class="lead text-light opacity-75 mb-4">{% course_desc course %}</p>
+                {% endif %}
+
+                <div class="d-flex flex-wrap align-items-center gap-4 small text-light">
+                    <span><i class="bi bi-star-fill text-warning me-1"></i><strong>{{ course.rating }}</strong> ({{ course.total_reviews }} Reviews)</span>
+                    <span><i class="bi bi-people-fill text-info me-1"></i>{{ course.total_students }} Students</span>
+                    <span><i class="bi bi-play-circle-fill text-success me-1"></i>{{ total_lessons }} Video Lessons</span>
+                    <span><i class="bi bi-clock-fill text-warning me-1"></i>{{ course.duration }}</span>
+                    <span><i class="bi bi-person-badge me-1"></i>Instructor: <strong>{{ course.teacher.get_full_name|default:course.teacher.username }}</strong></span>
+                </div>
+
+                {% if can_manage %}
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <a href="{% url 'courses:manage_curriculum' course.slug %}" class="btn btn-warning btn-sm px-3">
+                            <i class="bi bi-youtube me-1"></i>{% bi "ভিডিও ক্লাস পরিচালনা" "Manage Sections & YouTube Videos" %}
+                        </a>
+                        <a href="{% url 'courses:manage_mcqs' course.slug %}" class="btn btn-info btn-sm px-3">
+                            <i class="bi bi-ui-checks me-1"></i>{% bi "MCQ পরিচালনা" "Manage MCQs" %} ({{ mcq_count }})
+                        </a>
+                        <a href="{% url 'courses:update_course' course.slug %}" class="btn btn-outline-light btn-sm px-3">
+                            <i class="bi bi-pencil me-1"></i>{% bi "কোর্স আপডেট করুন" "Edit Course Details" %}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row g-4">
+
+        <!-- LEFT MAIN COLUMN -->
+        <div class="col-lg-8">
+
+            <!-- ENROLLED STUDENT PROGRESS + CERTIFICATE BANNER -->
+            {% if is_enrolled and enrollment %}
+                <div class="card border-0 shadow-sm rounded-4 mb-4 border-start border-4 {% if enrollment.status == 'COMPLETED' %}border-success{% else %}border-primary{% endif %}">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    {% if enrollment.status == "COMPLETED" %}
+                                        🎉 কোর্স সম্পন্ন হয়েছে! আপনার সনদ প্রস্তুত
+                                    {% else %}
+                                        📚 আপনার শেখার অগ্রগতি (Your Progress)
+                                    {% endif %}
+                                </h5>
+                                <div class="small text-muted">
+                                    {{ completed_lesson_ids|length }} of {{ total_lessons }} video lessons completed ({{ enrollment.progress }}%)
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                {% if next_lesson %}
+                                    <a href="{% url 'courses:lesson_player' next_lesson.id %}" class="btn btn-10ms">
+                                        <i class="bi bi-play-fill me-1"></i>{% if enrollment.progress > 0 %}Continue Watching{% else %}Start Course{% endif %}
+                                    </a>
+                                {% endif %}
+                                {% if enrollment.status == "COMPLETED" %}
+                                    <a href="{% url 'courses:view_certificate' enrollment.pk %}" class="btn btn-warning fw-bold">
+                                        <i class="bi bi-award me-1"></i>View Certificate
+                                    </a>
+                                    <a href="{% url 'courses:download_certificate' enrollment.pk %}" class="btn btn-dark fw-bold">
+                                        <i class="bi bi-download me-1"></i>PDF
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ enrollment.progress }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- COURSE COVER / LOCKED PAID BANNER / PREVIEW -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                {% if not course.is_free and not has_full_access %}
+                    <div class="position-relative" style="min-height: 300px; background: #0f172a;">
+                        {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}" class="img-fluid w-100" style="max-height:420px; object-fit:cover; filter: brightness(0.42);" alt="{% course_title course %}">
+                        {% endif %}
+                        <div class="position-absolute top-50 start-50 translate-middle text-center text-white p-4 w-100" style="max-width:560px;">
+                            <div class="display-5 mb-2"><i class="bi bi-lock-fill text-warning"></i></div>
+                            <h4 class="fw-bold mb-2">
+                                {% bi "এটি একটি পেইড কোর্স — আনলক করতে পেমেন্ট করুন" "Premium Paid Course — Enroll to Unlock" %}
+                            </h4>
+                            <p class="small text-white-75 mb-3">
+                                {% bi "বিকাশ (পার্সোনাল): 01746-974946 অথবা নগদ (পার্সোনাল): 01939-931139 নম্বরে পেমেন্ট করে ভর্তি হলেই এই অধ্যায়ের সকল ভিডিও, মূল বই PDF এবং ২০টি MCQ পরীক্ষা আনলক হবে।" "Pay via bKash (Personal): 01746-974946 or Nagad (Personal): 01939-931139 to unlock all chapter videos, PDF textbook, and the 20-MCQ exam." %}
+                            </p>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'courses:checkout' course.slug %}" class="btn btn-lg text-white fw-bold px-4 shadow" style="background:linear-gradient(90deg, #E2136E, #F6921E);">
+                                    <i class="bi bi-credit-card me-2"></i>{% bi "বিকাশ / নগদ দিয়ে ভর্তি হন" "Pay with bKash / Nagad" %} — ৳ {{ course.final_price|floatformat:0 }}
+                                </a>
+                            {% else %}
+                                <a href="{% url 'accounts:login' %}?next={% url 'courses:checkout' course.slug %}" class="btn btn-10ms btn-lg px-4 shadow">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>{% bi "লগইন করে ভর্তি হন" "Login to Enroll & Pay" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% elif course.thumbnail %}
+                    <div class="position-relative">
+                        <img src="{{ course.thumbnail.url }}" class="img-fluid w-100" style="max-height:420px; object-fit:cover;" alt="{% course_title course %}">
+                        {% if first_lesson %}
+                            <a href="{% url 'courses:lesson_player' first_lesson.id %}" class="position-absolute top-50 start-50 translate-middle btn btn-10ms btn-lg rounded-pill px-4 shadow-lg">
+                                <i class="bi bi-play-fill me-1"></i>{% bi "ক্লাস শুরু করুন" "Start Watching Classes" %}
+                            </a>
+                        {% endif %}
+                    </div>
+                {% elif course.preview_embed_url %}
+                    <div class="ratio ratio-16x9 bg-dark">
+                        <iframe
+                            src="{{ course.preview_embed_url }}"
+                            title="{% course_title course %} Preview"
+                            width="100%"
+                            height="100%"
+                            class="w-100 h-100 border-0 d-block"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                {% elif first_lesson and first_lesson.youtube_thumbnail_url %}
+                    <div class="position-relative">
+                        <img src="{{ first_lesson.youtube_thumbnail_url }}" class="img-fluid w-100" style="max-height:420px; object-fit:cover;" alt="{% course_title course %}">
+                        <a href="{% url 'courses:lesson_player' first_lesson.id %}" class="position-absolute top-50 start-50 translate-middle btn btn-danger btn-lg rounded-pill px-4 shadow">
+                            <i class="bi bi-play-fill me-1"></i>{% bi "প্রথম ক্লাস দেখুন" "Watch First Lesson" %}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- CHAPTER TEXTBOOK PDF & 20-MCQ EXAM HUB -->
+            {% if course.chapter_pdf or mcq_count %}
+            <div class="row g-3 mb-4">
+                {% if course.chapter_pdf %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 border-top border-danger border-4">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3"><i class="bi bi-file-earmark-pdf-fill fs-5"></i></span>
+                                <h5 class="fw-bold mb-0">{% bi "অধ্যায়ের মূল বই PDF" "Chapter Textbook PDF" %}</h5>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                {% bi "এই অধ্যায়ের মূল পাঠ্যবইয়ের পিডিএফ সরাসরি ওয়েবসাইটে পড়ুন অথবা ডাউনলোড করুন।" "Read or download this chapter's official NCTB textbook PDF directly on the platform." %}
+                            </p>
+                            <div class="mt-auto d-flex gap-2">
+                                {% if course.is_free or has_full_access %}
+                                    <a href="{% url 'courses:course_pdf' course.slug %}" class="btn btn-danger btn-sm flex-fill">
+                                        <i class="bi bi-eye me-1"></i>{% bi "PDF পড়ুন" "Read PDF" %}
+                                    </a>
+                                    <a href="{{ course.chapter_pdf.url }}" download class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'courses:checkout' course.slug %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                        <i class="bi bi-lock-fill me-1"></i>{% bi "পেমেন্ট করলে PDF আনলক হবে" "Pay to Unlock PDF" %}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if mcq_count %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 border-top border-success border-4">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-success-subtle text-success p-2 rounded-3"><i class="bi bi-ui-checks fs-5"></i></span>
+                                    <h5 class="fw-bold mb-0">{% bi "২০টি MCQ পরীক্ষা" "20-MCQ Chapter Exam" %}</h5>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">{{ mcq_count }} Qs</span>
+                            </div>
+                            <p class="small text-muted mb-2">
+                                {% bi "সাবমিট করা মাত্রই সঠিক, ভুল এবং ব্যাখ্যাসহ তাৎক্ষণিক ফলাফল দেখুন।" "Submit to instantly see correct answers, wrong answers, grade & explanations." %}
+                            </p>
+                            {% if best_quiz_attempt %}
+                                <div class="small mb-3">
+                                    <span class="badge bg-info-subtle text-info-emphasis px-2 py-1">
+                                        <i class="bi bi-trophy me-1"></i>{% bi "আপনার সেরা স্কোর:" "Your Best Score:" %}
+                                        {{ best_quiz_attempt.correct_count }}/{{ best_quiz_attempt.total_questions }}
+                                        ({{ best_quiz_attempt.score_percent|floatformat:0 }}% · {{ best_quiz_attempt.grade }})
+                                    </span>
+                                </div>
+                            {% endif %}
+                            <div class="mt-auto d-flex gap-2">
+                                {% if course.is_free or has_full_access %}
+                                    <a href="{% url 'courses:chapter_mcq_exam' course.slug %}" class="btn btn-10ms btn-sm flex-fill">
+                                        <i class="bi bi-patch-question me-1"></i>{% bi "এখনই পরীক্ষা দিন" "Start MCQ Exam" %}
+                                    </a>
+                                    {% if best_quiz_attempt %}
+                                        <a href="{% url 'courses:mcq_attempt_detail' best_quiz_attempt.pk %}" class="btn btn-outline-success btn-sm">
+                                            {% bi "ফলাফল" "Result" %}
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'courses:checkout' course.slug %}" class="btn btn-outline-warning text-dark btn-sm flex-fill fw-bold">
+                                        <i class="bi bi-lock-fill me-1"></i>{% bi "পেমেন্ট করলে ২০ MCQ আনলক হবে" "Pay to Unlock 20-MCQ Exam" %}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- COURSE DESCRIPTION -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">📖 কোর্স বিবরণ (Course Description)</h4>
+                    <div class="text-muted lh-lg">{{ course.description|linebreaks }}</div>
+                </div>
+            </div>
+
+            <!-- COURSE CONTENT: CLICKABLE YOUTUBE VIDEO LESSONS -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4" id="course-content">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h4 class="fw-bold mb-0">🎬 কোর্স সিলেবাস ও ভিডিও ক্লাস ({{ total_lessons }} Lessons)</h4>
+                        {% if can_manage %}
+                            <a href="{% url 'courses:manage_curriculum' course.slug %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i>Add YouTube Video
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% for section in sections %}
+                        <div class="border rounded-4 overflow-hidden mb-3">
+                            <div class="bg-light px-3 py-3 fw-bold d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ section.title }}</span>
+                                <span class="badge bg-secondary">{{ section.published_lessons|length }} Videos</span>
+                            </div>
+
+                            {% for lesson in section.published_lessons %}
+                                {% if has_full_access or course.is_free %}
+                                    <a href="{% url 'courses:lesson_player' lesson.id %}" class="lesson-row">
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if lesson.id in completed_lesson_ids %}
+                                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                            {% else %}
+                                                <i class="bi bi-play-circle-fill text-danger fs-5"></i>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-semibold">{{ lesson.title }}</div>
+                                                {% if lesson.duration %}
+                                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ lesson.duration }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            {% if lesson.id in completed_lesson_ids %}
+                                                <span class="badge bg-success">{% bi "সম্পন্ন" "Completed" %}</span>
+                                            {% elif course.is_free %}
+                                                <span class="badge bg-success bg-opacity-75">{% bi "ফ্রি" "Free" %}</span>
+                                            {% endif %}
+                                            <span class="btn btn-sm btn-outline-success">{% bi "দেখুন ▶" "Watch ▶" %}</span>
+                                        </div>
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'courses:checkout' course.slug %}" class="lesson-row text-muted">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <i class="bi bi-lock-fill text-danger fs-5"></i>
+                                            <div>
+                                                <div class="fw-semibold">{{ lesson.title }}</div>
+                                                {% if lesson.duration %}
+                                                    <small class="text-muted">{{ lesson.duration }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">🔒 {% bi "পেইড ক্লাস" "Paid Class" %}</span>
+                                    </a>
+                                {% endif %}
+                            {% empty %}
+                                <div class="p-3 text-muted small">No lessons added to this section yet.</div>
+                            {% endfor %}
+                        </div>
+                    {% empty %}
+                        <div class="alert alert-info mb-0">
+                            Course videos have not been added yet.
+                            {% if can_manage %}
+                                <a href="{% url 'courses:manage_curriculum' course.slug %}" class="fw-bold">Add YouTube Videos Now →</a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- THIS COURSE INCLUDES -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">📦 এই কোর্সে যা থাকছে (This Course Includes)</h4>
+                    <div class="row g-3">
+                        {% for item in course_includes %}
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100 bg-light">
+                                    <i class="bi bi-patch-check-fill text-success me-2"></i>{{ item }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEACHER & COURSE EVALUATION SECTION -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4" id="reviews">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold mb-1">⭐ শিক্ষক মূল্যায়ণ ও শিক্ষার্থী রিভিউ (Teacher Evaluation & Reviews)</h4>
+                            <p class="small text-muted mb-0">
+                                Course Rating: <strong>{{ course.rating }}/5</strong> ·
+                                Teacher Evaluation: <strong>{{ course_teacher_rating }}/5</strong> ·
+                                Total Reviews: <strong>{{ reviews|length }}</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if can_review and review_form %}
+                        <div class="p-4 rounded-4 bg-light border mb-4">
+                            <h6 class="fw-bold mb-3">
+                                {% if user_review %}
+                                    ✏️ আপনার মূল্যায়ণ আপডেট করুন (Update Your Teacher Evaluation)
+                                {% else %}
+                                    📝 শিক্ষককে মূল্যায়ণ করুন (Evaluate Teacher & Course)
+                                {% endif %}
+                            </h6>
+                            <form method="POST" action="{% url 'courses:submit_review' course.slug %}">
+                                {% csrf_token %}
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">{{ review_form.teacher_rating.label }}</label>
+                                        {{ review_form.teacher_rating }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">{{ review_form.teaching_quality.label }}</label>
+                                        {{ review_form.teaching_quality }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold">{{ review_form.course_rating.label }}</label>
+                                        {{ review_form.course_rating }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">{{ review_form.comment.label }}</label>
+                                    {{ review_form.comment }}
+                                </div>
+                                <button type="submit" class="btn btn-10ms px-4">
+                                    <i class="bi bi-send me-1"></i>{% if user_review %}Update Evaluation{% else %}Submit Teacher Evaluation{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    {% elif user.is_authenticated and user.role == "STUDENT" %}
+                        <div class="alert alert-light border small mb-4">
+                            <i class="bi bi-info-circle me-1"></i>কোর্সটিতে ভর্তি হওয়ার পর আপনি শিক্ষককে মূল্যায়ণ ও রিভিউ দিতে পারবেন।
+                        </div>
+                    {% endif %}
+
+                    {% for review in reviews %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <strong>{{ review.student.get_full_name|default:review.student.username }}</strong>
+                                    <span class="small text-muted ms-2">{{ review.updated_at|date:"d M Y" }}</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="badge bg-warning text-dark">👨‍🏫 Teacher: {{ review.teacher_rating }}/5</span>
+                                    <span class="badge bg-info text-dark">💡 Clarity: {{ review.teaching_quality }}/5</span>
+                                    <span class="badge bg-success">📚 Course: {{ review.course_rating }}/5</span>
+                                </div>
+                            </div>
+                            {% if review.comment %}
+                                <p class="mt-2 mb-0 text-muted">{{ review.comment }}</p>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">এখনো কোনো রিভিউ দেওয়া হয়নি। প্রথম শিক্ষার্থী হিসেবে শিক্ষককে মূল্যায়ণ করুন!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="col-lg-4">
+            <!-- PRICE & ENROLLMENT CARD -->
+            <div class="card border-0 shadow-lg rounded-4 sticky-top sticky-price-card mb-4">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        {% if course.is_free %}
+                            <span class="badge bg-success mb-2">100% FREE</span>
+                            <h2 class="fw-bold text-success mb-0">ফ্রি (FREE)</h2>
+                        {% elif course.discount_price %}
+                            <div class="d-flex align-items-baseline gap-2">
+                                <h2 class="fw-bold text-success mb-0">৳ {{ course.discount_price }}</h2>
+                                <span class="text-decoration-line-through text-muted fs-5">৳ {{ course.price }}</span>
+                            </div>
+                            <span class="badge bg-danger mt-2">Save ৳ {{ discount_amount }} ({{ course.discount_percentage }}% OFF)</span>
+                        {% else %}
+                            <h2 class="fw-bold text-success mb-0">৳ {{ course.price }}</h2>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    {% if user.is_authenticated %}
+                        {% if is_enrolled %}
+                            <div class="d-grid gap-2">
+                                {% if next_lesson %}
+                                    <a href="{% url 'courses:lesson_player' next_lesson.id %}" class="btn btn-10ms btn-lg">
+                                        <i class="bi bi-play-circle-fill me-2"></i>Watch Lessons
+                                    </a>
+                                {% else %}
+                                    <button class="btn btn-success btn-lg" disabled>✅ Already Enrolled</button>
+                                {% endif %}
+                                {% if enrollment and enrollment.status == "COMPLETED" %}
+                                    <a href="{% url 'courses:view_certificate' enrollment.pk %}" class="btn btn-warning btn-lg">
+                                        🎓 View / Print Certificate
+                                    </a>
+                                    <a href="{% url 'courses:download_certificate' enrollment.pk %}" class="btn btn-outline-dark">
+                                        ⬇ Download PDF Certificate
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% elif user.role == "STUDENT" %}
+                            {% if course.is_free %}
+                                <form method="POST" action="{% url 'courses:enroll_course' course.slug %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-10ms btn-lg w-100">
+                                        ✅ Enroll Now (Free)
+                                    </button>
+                                </form>
+                            {% elif pending_payment %}
+                                <div class="alert alert-warning text-center small mb-2">
+                                    ⏳ Your {{ pending_payment.get_method_display }} payment (<code>{{ pending_payment.trx_id }}</code>) is awaiting admin approval.
+                                </div>
+                                <a href="{% url 'courses:payment_history' %}" class="btn btn-outline-primary w-100">
+                                    Check Payment Status
+                                </a>
+                            {% else %}
+                                <a href="{% url 'courses:checkout' course.slug %}" class="btn btn-lg w-100 text-white fw-bold" style="background:linear-gradient(90deg, #E2136E, #F6921E);">
+                                    🛒 Enroll with bKash / Nagad — ৳ {{ course.final_price }}
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <div class="d-grid gap-2">
+                                {% if first_lesson %}
+                                    <a href="{% url 'courses:lesson_player' first_lesson.id %}" class="btn btn-outline-primary">
+                                        ▶ Preview Video Player
+                                    </a>
+                                {% endif %}
+                                {% if can_manage %}
+                                    <a href="{% url 'courses:manage_curriculum' course.slug %}" class="btn btn-warning">
+                                        🎬 Manage YouTube Lessons
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-10ms btn-lg w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Enroll
+                        </a>
+                    {% endif %}
+
+                    <hr>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">{% bi "ভিডিও ক্লাস" "Videos" %}</span><strong>{{ total_lessons }} {% bi "টি" "Lessons" %}</strong>
+                        </li>
+                        {% if mcq_count %}
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">{% bi "MCQ পরীক্ষা" "MCQ Exam" %}</span><strong class="text-primary">{{ mcq_count }} {% bi "টি প্রশ্ন" "Questions" %}</strong>
+                        </li>
+                        {% endif %}
+                        {% if course.chapter_pdf %}
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">{% bi "অধ্যায়ের PDF" "Chapter PDF" %}</span><strong class="text-danger">{% bi "সংযুক্ত ✓" "Included ✓" %}</strong>
+                        </li>
+                        {% endif %}
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Duration</span><strong>{{ course.duration }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Level</span><strong>{{ course.level }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Language</span><strong>{{ course.language }}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted">Certificate</span><strong class="text-success">Included ✓</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TEACHER EVALUATION CARD -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body text-center p-4">
+                    {% if course.teacher.profile_picture %}
+                        <img src="{{ course.teacher.profile_picture.url }}" class="rounded-circle mb-3 border border-3 border-success" width="96" height="96" style="object-fit:cover;" alt="{{ course.teacher.username }}">
+                    {% else %}
+                        <div class="rounded-circle bg-success bg-opacity-10 text-success fw-bold fs-2 d-flex align-items-center justify-content-center mx-auto mb-3" style="width:96px;height:96px;">
+                            {{ course.teacher.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+
+                    <h5 class="fw-bold mb-1">{{ course.teacher.get_full_name|default:course.teacher.username }}</h5>
+                    <p class="text-muted small mb-3">Course Instructor</p>
+
+                    <div class="row text-center border-top pt-3">
+                        <div class="col-4">
+                            <div class="fw-bold text-warning">⭐ {{ teacher_avg_rating }}</div>
+                            <small class="text-muted">Rating</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-primary">{{ teacher_total_courses }}</div>
+                            <small class="text-muted">Courses</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-success">{{ teacher_total_students }}</div>
+                            <small class="text-muted">Students</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATED COURSES -->
+    {% if related_courses %}
+    <div class="mt-5">
+        <h4 class="fw-bold mb-4">🔥 Related Courses</h4>
+        <div class="row g-4">
+            {% for related in related_courses %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+                        {% if related.thumbnail %}
+                            <img src="{{ related.thumbnail.url }}" class="card-img-top" style="height:160px; object-fit:cover;" alt="{{ related.title }}">
+                        {% else %}
+                            <div class="bg-dark text-white d-flex align-items-center justify-content-center" style="height:160px;">
+                                <i class="bi bi-play-circle display-5 text-success"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="fw-bold">{{ related.title|truncatechars:48 }}</h6>
+                            <p class="small text-muted mb-2">{{ related.teacher.get_full_name|default:related.teacher.username }}</p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <span class="fw-bold text-success">
+                                    {% if related.is_free %}FREE{% else %}৳ {{ related.final_price }}{% endif %}
+                                </span>
+                                <a href="{% url 'courses:course_detail' related.slug %}" class="btn btn-outline-primary btn-sm">View Course</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

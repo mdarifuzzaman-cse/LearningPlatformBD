@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% book_field book "title" %} — {% book_field book "author" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.reader-frame-wrap {
+    background: #0f172a;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, .22);
+}
+.reader-pdf-iframe {
+    width: 100%;
+    height: 82vh;
+    min-height: 580px;
+    border: 0;
+    display: block;
+    background: #1e293b;
+}
+.reader-frame-wrap:fullscreen,
+.reader-frame-wrap:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+}
+.reader-frame-wrap:fullscreen .reader-pdf-iframe,
+.reader-frame-wrap:-webkit-full-screen .reader-pdf-iframe {
+    width: 100vw !important;
+    height: 100vh !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Top Header & Breadcrumb -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a href="{% url 'courses:book_library' %}">{% bi "আইসিটি বুক লাইব্রেরি" "ICT Book Library" %}</a></li>
+                    <li class="breadcrumb-item active">{% book_field book "author" %}</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>{% book_field book "title" %}
+            </h2>
+            <div class="text-muted small d-flex flex-wrap gap-3">
+                <span><i class="bi bi-pen-fill text-primary me-1"></i><strong>{% book_field book "author" %}</strong></span>
+                {% if book.publisher_bn or book.publisher_en %}
+                    <span><i class="bi bi-building me-1"></i>{% book_field book "publisher" %}</span>
+                {% endif %}
+                {% if book.edition %}
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ book.edition }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Bangla / English Version Switcher -->
+            <div class="btn-group" role="group" aria-label="Book Language Version">
+                {% if book.has_bn_pdf %}
+                    <a href="{% url 'courses:read_library_book' book.pk 'bn' %}"
+                       class="btn btn-sm {% if active_lang == 'bn' %}btn-success{% else %}btn-outline-success{% endif %}">
+                        <i class="bi bi-translate me-1"></i>{% bi "বাংলা ভার্সন" "Bangla Version" %}
+                    </a>
+                {% endif %}
+                {% if book.has_en_pdf %}
+                    <a href="{% url 'courses:read_library_book' book.pk 'en' %}"
+                       class="btn btn-sm {% if active_lang == 'en' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="bi bi-globe2 me-1"></i>English Version
+                    </a>
+                {% endif %}
+            </div>
+
+            <button type="button" id="pdfFullscreenBtn" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-arrows-fullscreen me-1"></i>{% bi "ফুল স্ক্রিন" "Fullscreen" %}
+            </button>
+            <a href="{{ pdf_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-box-arrow-up-right me-1"></i>{% bi "নতুন ট্যাবে খুলুন" "New Tab" %}
+            </a>
+            <a href="{{ pdf_url }}" download class="btn btn-sm btn-danger">
+                <i class="bi bi-download me-1"></i>{% bi "ডাউনলোড PDF" "Download PDF" %}
+            </a>
+            {% if can_manage_books %}
+                <a href="{% url 'courses:edit_library_book' book.pk %}" class="btn btn-sm btn-warning text-dark fw-semibold">
+                    <i class="bi bi-pencil-square me-1"></i>{% bi "সম্পাদনা" "Edit" %}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Embedded Full-Width PDF Viewer -->
+    <div id="readerFrameWrap" class="reader-frame-wrap mb-4">
+        <iframe src="{{ pdf_url }}#view=FitH"
+                class="reader-pdf-iframe"
+                allowfullscreen
+                title="{% book_field book 'title' %} ({{ active_lang|upper }})"></iframe>
+    </div>
+
+    <!-- Other Writers' Books Quick Jump -->
+    {% if other_books %}
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-bookshelf text-success me-2"></i>{% bi "অন্যান্য লেখকদের বই" "Other Writers' Books" %}
+            </h5>
+            <div class="row g-3">
+                {% for item in other_books %}
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 h-100 d-flex flex-column">
+                        <div class="fw-bold small text-dark mb-1">{% book_field item "author" %}</div>
+                        <div class="text-muted small mb-2">{% book_field item "title" %}</div>
+                        <div class="mt-auto d-flex flex-wrap gap-1">
+                            {% if item.has_bn_pdf %}
+                                <a href="{% url 'courses:read_library_book' item.pk 'bn' %}" class="btn btn-xs btn-sm btn-outline-success py-0 px-2">বাংলা PDF</a>
+                            {% endif %}
+                            {% if item.has_en_pdf %}
+                                <a href="{% url 'courses:read_library_book' item.pk 'en' %}" class="btn btn-xs btn-sm btn-outline-primary py-0 px-2">English PDF</a>
+                            {% endif %}
+                            {% if not item.has_any_pdf %}
+                                <span class="badge bg-light text-muted border">{% bi "PDF শীঘ্রই আসছে" "Coming Soon" %}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const btn = document.getElementById("pdfFullscreenBtn");
+    const wrap = document.getElementById("readerFrameWrap");
+    if (!btn || !wrap) return;
+
+    btn.addEventListener("click", function() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+            if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+            else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+        } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+    });
+})();
+</script>
+{% endblock %}

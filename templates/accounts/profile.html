@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% load lang_tags %}
+
+{% block title %}{% bi "আমার প্রোফাইল | লার্নিং প্ল্যাটফর্ম বিডি" "My Profile | Learning Platform BD" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-banner {
+    background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, .32), transparent 48%),
+                linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #065f46 100%);
+    padding: 36px 28px 56px;
+    border-radius: 22px 22px 0 0;
+    color: #fff;
+}
+
+.profile-avatar-wrap {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, #10b981, #3b82f6, #8b5cf6);
+    margin: -66px auto 14px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .24);
+}
+
+.profile-avatar-wrap img,
+.profile-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #1e293b;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    font-weight: 800;
+}
+
+.profile-stat-tile {
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--ui-border, rgba(15, 23, 42, .08));
+    background: var(--ui-surface-soft, #f8fafc);
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9">
+            <div class="card border-0 shadow-lg rounded-4 profile-modern-card overflow-hidden">
+                <!-- Gradient Cover Header -->
+                <div class="profile-banner text-center">
+                    <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 rounded-pill px-3 py-2 mb-2">
+                        <i class="bi bi-person-badge me-1"></i>{{ request.user.role }}
+                    </span>
+                    <h2 class="fw-bold mb-1">{{ request.user.get_full_name|default:request.user.username }}</h2>
+                    <div class="small text-white-50">
+                        {{ request.user.email|default:request.user.username }}
+                        {% if request.user.phone_number %} &middot; {{ request.user.phone_number }}{% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 pt-0">
+                    <!-- Floating Avatar -->
+                    <div class="profile-avatar-wrap" id="profileAvatarPreview">
+                        {% if request.user.profile_picture %}
+                            <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.username }}">
+                        {% else %}
+                            <div class="profile-avatar-fallback">
+                                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Role Stats Strip -->
+                    {% if request.user.role == "STUDENT" %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-4">
+                            <div class="profile-stat-tile">
+                                <div class="fs-4 fw-bold text-primary">{{ total_enrolled_courses }}</div>
+                                <div class="small text-muted">{% bi "ভর্তি কোর্স" "Enrolled" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="profile-stat-tile">
+                                <div class="fs-4 fw-bold text-success">{{ total_certificates }}</div>
+                                <div class="small text-muted">{% bi "সনদপত্র" "Certificates" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="profile-stat-tile d-flex flex-column justify-content-center h-100">
+                                <a href="{% url 'courses:my_certificates' %}" class="btn btn-10ms btn-sm w-100">
+                                    <i class="bi bi-award me-1"></i>{% bi "সনদ দেখুন" "Certificates" %}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% elif request.user.role == "TEACHER" %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="profile-stat-tile">
+                                <div class="fs-4 fw-bold text-primary">{{ total_courses }}</div>
+                                <div class="small text-muted">{% bi "আপনার কোর্স" "Your Courses" %}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="profile-stat-tile">
+                                <div class="fs-4 fw-bold text-success">{{ total_students }}</div>
+                                <div class="small text-muted">{% bi "মোট শিক্ষার্থী" "Total Students" %}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Profile Edit Form -->
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" for="{{ form.first_name.id_for_label }}">
+                                    {% bi "নামের প্রথম অংশ" "First Name" %}
+                                </label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" for="{{ form.last_name.id_for_label }}">
+                                    {% bi "নামের শেষ অংশ" "Last Name" %}
+                                </label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" for="{{ form.username.id_for_label }}">
+                                    {% bi "ইউজারনেম" "Username" %}
+                                </label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" for="{{ form.phone_number.id_for_label }}">
+                                    {% bi "মোবাইল নম্বর" "Phone Number" %}
+                                </label>
+                                {{ form.phone_number }}
+                                {% if form.phone_number.errors %}<div class="text-danger small mt-1">{{ form.phone_number.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold" for="{{ form.email.id_for_label }}">
+                                    {% bi "ইমেইল ঠিকানা" "Email Address" %}
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold" for="{{ form.profile_picture.id_for_label }}">
+                                    {% bi "প্রোফাইল ছবি আপডেট করুন" "Update Profile Picture" %}
+                                </label>
+                                {{ form.profile_picture }}
+                                {% if form.profile_picture.errors %}<div class="text-danger small mt-1">{{ form.profile_picture.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-10ms flex-fill py-2">
+                                <i class="bi bi-check2-circle me-1"></i>{% bi "প্রোফাইল আপডেট করুন" "Update Profile" %}
+                            </button>
+                            <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-primary py-2 px-3">
+                                <i class="bi bi-key me-1"></i>{% bi "পাসওয়ার্ড পরিবর্তন" "Change Password" %}
+                            </a>
+                            <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary py-2 px-3">
+                                <i class="bi bi-speedometer2 me-1"></i>{% bi "ড্যাশবোর্ড" "Dashboard" %}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const fileInput = document.getElementById("{{ form.profile_picture.id_for_label }}");
+    const previewWrap = document.getElementById("profileAvatarPreview");
+    if (fileInput && previewWrap) {
+        fileInput.addEventListener("change", function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                previewWrap.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+})();
+</script>
+{% endblock %}
